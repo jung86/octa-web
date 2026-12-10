@@ -1152,10 +1152,18 @@ const modesEl = document.getElementById("modes");
 MODES.forEach(([name, col], m) => {
   modesEl.insertAdjacentHTML("beforeend", `<button type="button" data-m="${m}" style="--mc:${col}">${name}</button>`);
 });
+// Picking a mode here sets it for every slot: slots that had their own mode (set from the slot screen) follow it again.
 modesEl.querySelectorAll("button").forEach((b) => b.onclick = () => {
-  if (!cfg) return; const nm = Number(b.dataset.m), om = cfg.mode || 0; if (nm === om) return;
-  saveModeCfg(om); cfg.mode = nm; loadModeCfg(nm); saveModeCfg(nm); sendCfg(); markPreset("직접 설정"); fillForm(); if (lastState) render(lastState);
+  if (!cfg) return; const nm = Number(b.dataset.m), om = cfg.mode || 0;
+  const own = ownSlots();
+  if (nm === om && !own.length) return;
+  if (own.length) cfg.slotMode = Array(8).fill(-1);
+  if (nm !== om) { saveModeCfg(om); cfg.mode = nm; loadModeCfg(nm); saveModeCfg(nm); markPreset("직접 설정"); }
+  sendCfg(); fillForm(); if (lastState) render(lastState);
+  if (own.length) toast(`모든 슬롯을 ${MODES[nm][0]}${ro(MODES[nm][0])} 맞췄어요 (${own.map((i) => i + 1).join("·")}번 개별 모드 해제)`);
 });
+// Slots that run their own mode instead of the base one.
+const ownSlots = () => cfg && Array.isArray(cfg.slotMode) ? cfg.slotMode.map((m, i) => m >= 0 && m !== (cfg.mode || 0) ? i : -1).filter((i) => i >= 0) : [];
 document.getElementById("modeReset").onclick = () => {
   if (!cfg) return; const m = cfg.mode || 0; Object.assign(cfg, MODE_DEFAULTS[m]); localStorage.removeItem("mcfg_" + m); saveModeCfg(m);
   sendCfg(); fillForm(); markPreset(m === 0 ? "기본값" : "직접 설정"); toast(MODES[m][0] + " 모드를 네오챔프 기본값으로 바꿨어요");
@@ -1289,7 +1297,7 @@ function render(st) {
   if (st.sys && JSON.stringify(st.sys) !== sysShown) { sysShown = JSON.stringify(st.sys); renderSys(st.sys); }
   const cm = st.sys ? (st.sys.mode === 0 ? "Expert" : st.sys.mode === 1 ? "Easy" : "모드 " + st.sys.mode) : "확인 중";
   const c2 = st.cfg || cfg;
-  document.getElementById("modeLine").textContent = `기본 모드 ${MODES[c2.mode || 0][0]}` + (st.sys ? "" : " · 충전기 설정 읽는 중");
+  document.getElementById("modeLine").textContent = `기본 모드 ${MODES[c2.mode || 0][0]}` + (cfg && ownSlots().length ? ` · ✎ ${ownSlots().map((i) => i + 1).join("·")}번은 개별 모드` : "") + (st.sys ? "" : " · 충전기 설정 읽는 중");
   if (cfg && st.cfg && Array.isArray(st.cfg.cells)) cfg.cells = st.cfg.cells;
   try { renderChargers(st); } catch (e) {}
   // 4-slot NC3000: show only its slots; firmware tools are for the Octa only.
@@ -1325,7 +1333,7 @@ function render(st) {
       tg.disabled = !st.ready || !(s.voltageMv > 100);
     }
     const pm = slotModeOf(i), pmEl = el.querySelector(".pm");
-    pmEl.textContent = SHORT_MODE[pm] + (cfg && cfg.slotMode && cfg.slotMode[i] >= 0 ? "" : "");
+    pmEl.textContent = (ownSlots().includes(i) ? "✎" : "") + SHORT_MODE[pm];
     pmEl.style.setProperty("--pc", MODES[pm][1]);
     if (loadOn(s)) { pmEl.textContent = "부하 등급"; pmEl.style.setProperty("--pc", "#0891b2"); }
   });
@@ -1928,6 +1936,8 @@ document.getElementById("btnAll").onclick = (e) => {
   if (!todo.length) return toast("시작할 슬롯이 없어요 (배터리가 없거나 이미 진행 중)");
   tapFeedback(e.currentTarget, `▶ ${todo.length}개 시작 중…`, 5000);
   todo.forEach((i) => Octa.start(i));
+  const own = ownSlots().filter((i) => todo.includes(i));
+  if (own.length) toast(`${own.map((i) => `${i + 1}번 ${SHORT_MODE[slotModeOf(i)]}`).join(", ")}: 슬롯에서 따로 고른 모드로 시작했어요. 충전 설정에서 모드를 다시 누르면 모두 같은 모드가 돼요`);
 };
 function tapFeedback(b, text, ms = 3000) {
   if (b.dataset.busy) return;
