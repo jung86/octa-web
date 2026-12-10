@@ -125,7 +125,6 @@
   <button id="btnStopAll" class="bad">■ 전체 정지</button>
   <div style="display:flex;align-items:center;gap:8px;flex-basis:100%"><div id="conn" style="flex:1">서비스 시작 중…</div><button class="sec" id="chgBtn" style="flex:none;padding:6px 10px;font-size:13px">🔄 충전기 바꾸기</button></div>
   <div id="chgPanel" style="display:none;flex-basis:100%;background:#0b1020;border:1px solid var(--line);border-radius:12px;padding:8px"><div class="note" id="chgHead">주변 충전기를 찾는 중…</div><div id="chgList" style="display:grid;gap:6px;margin-top:6px"></div></div>
-  <div class="seg" id="sysSeg"><button data-v="0">전문가 (Expert)</button><button data-v="1">간편 (Easy)</button></div>
   <div id="modeLine"></div>
 </header>
 <div id="detail">
@@ -177,6 +176,7 @@
     </div>
     </div>
   </details>
+  <div id="lockBanner" class="warnbox" style="display:none"><b>🔒 이 충전기는 아직 허락을 받지 않았어요.</b> 허락을 받아야 충전·매칭·부하 등급을 시작할 수 있어요. <button class="sec" id="lockAsk" style="margin-top:8px">카톡으로 허락 요청 보내기</button></div>
   <div id="revBanner" class="warnbox" style="display:none;border-color:#b91c1c"><b>⛔ 이 충전기는 사용이 취소됐어요.</b> 관리자에게 문의해 주세요.</div>
   <div class="warnbox" id="connHint" style="display:none;border-color:#b45309"><b>📶 충전기 연결 중…</b> 충전기 전원이 켜져 있고 폰 블루투스가 켜져 있는지 확인하세요. 1분 넘게 안 되면 맨 아래 "다시 연결"을 누르세요.</div>
   <div class="warnbox" style="padding:7px 10px"><b>▶ 시작</b> 버튼으로 바로 시작해요. 슬롯을 누르면 그 슬롯의 모드를 바꾸고 그래프를 볼 수 있어요.</div>
@@ -198,6 +198,14 @@
     </div>
     <div class="form" id="form"></div>
     <button class="sec" id="moreBtn" style="margin-top:8px;width:100%">세부 설정 더 보기 ▾</button>
+  </details>
+  <details id="easyBox">
+    <summary>이지모드 충전 설정</summary>
+    <small class="note">앱 없이 충전기만으로 충전할 때(충전기가 간편 모드일 때) 배터리를 꽂으면 바로 이 전류로 충전해요. 전류만 고르면 되고 나머지는 고정이에요: 1.70V 또는 -ΔV 3mV에서 완충, 용량 제한 1400mAh, 안전 타이머는 전류에 맞춰 자동.</small>
+    <div class="seg" id="easySeg" style="margin-top:8px"></div>
+    <small class="note" id="easyInfo"></small>
+    <small class="note" style="display:block;margin-top:6px">이 값은 충전기 펌웨어 안에 들어가요. 바꾼 뒤 <b>야멍 메인 화면을 다시 올려야</b> 충전기에 적용돼요. (정품 값: 1A · 1.65V · -ΔV 5mV · 3500mAh · 180분)</small>
+    <button class="sec" id="easyApply" style="margin-top:8px">충전기에 적용하러 가기 (펌웨어)</button>
   </details>
   <details id="matchBox">
     <summary>🔋 전지 매칭</summary>
@@ -239,10 +247,6 @@
       <small class="note" id="sysInfo">연결하면 충전기에서 현재 값을 읽어 옵니다</small>
     </div>
     <div style="display:flex;gap:8px;margin-top:10px"><button class="sec" id="sysRead">다시 읽기</button><button id="sysSave">충전기에 저장</button></div>
-    <h3 style="margin:16px 0 4px;font-size:15px">간편(Easy) 모드 충전 값</h3>
-    <small class="note">간편 모드에서 배터리를 꽂으면 이 전류로 바로 충전해요. 나머지는 고정이에요: 1.70V 또는 -ΔV 3mV에서 완충, 용량 제한 1400mAh, 안전 타이머는 전류에 맞춰 자동. 충전기 펌웨어 안에 들어가는 값이라, 바꾼 뒤 아래 "충전기 펌웨어"에서 <b>야멍 메인 화면을 다시 올려야</b> 적용돼요. (정품 값: 1A · 1.65V · -ΔV 5mV · 3500mAh · 180분)</small>
-    <div class="seg" id="easySeg" style="margin-top:8px"></div>
-    <small class="note" id="easyInfo"></small>
   </details>
   <details id="fwBox">
     <summary>충전기 펌웨어</summary>
@@ -561,6 +565,69 @@
     return x;
   };
 
+
+  // ---------------- approval (허락) ----------------
+  // A browser can't read the charger's Bluetooth address, so the web version is approved per phone (browser):
+  // it makes a 12-character code once, and the admin app signs it exactly like a charger code.
+  // The signature and the revocation list are checked with the same public key as License.java / Revoke.java.
+  const PUB = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAENj4MwPGwguMVwkz5WcPUgsqQ86gmC696uAP9bAnnBXfghpHRhbrFnR1NaAzULG8Ri7eHcPUi+HSYwCFkIqAkMg==";
+  const b64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").replace(/\s/g, "") + "===".slice((s.replace(/\s/g, "").length + 3) % 4)), (c) => c.charCodeAt(0));
+  const keys = {};
+  async function verify(pub, msg, sig) {
+    try {
+      const raw = b64(sig);
+      if (raw.length !== 64 || !crypto || !crypto.subtle) return false;
+      keys[pub] = keys[pub] || await crypto.subtle.importKey("spki", b64(pub), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+      return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, keys[pub], raw, new TextEncoder().encode(msg));
+    } catch (e) { return false; }
+  }
+  async function codeHash(code) {
+    const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("YM:" + code)));
+    return Array.from(d.slice(0, 8), hex2).join("");
+  }
+  if (!/^[0-9A-F]{12}$/.test(get("webCode", ""))) {
+    const r = new Uint8Array(6); crypto.getRandomValues(r);
+    put("webCode", Array.from(r, hex2).join("").toUpperCase());
+  }
+  const L = { code: get("webCode", ""), licensed: false, revoked: false, hash: "" };
+  async function checkLicense() {
+    const lic = get("lic_" + L.code, "");
+    L.licensed = !!lic && await verify(PUB, "YAMEONG1:" + L.code, lic);
+    L.hash = await codeHash(L.code);
+    let rv = []; try { rv = JSON.parse(get("rev_h", "[]")); } catch (e) {}
+    L.revoked = rv.includes(L.hash);
+  }
+  async function setLicenseAsync(lic) {
+    lic = String(lic || "").trim();
+    if (!await verify(PUB, "YAMEONG1:" + L.code, lic)) return false;
+    put("lic_" + L.code, lic); await checkLicense(); log("허락 코드를 넣었어요");
+    return true;
+  }
+  // Revocation list: a signed file in the owner's public gist (see Revoke.java). The newest signed list wins.
+  let revLastTry = 0;
+  async function refreshRev() {
+    if (now() - revLastTry < 60000) return;
+    revLastTry = now();
+    try {
+      const gh = (u) => fetch(u, { headers: { Accept: "application/vnd.github+json" }, cache: "no-store" }).then((r) => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+      let id = get("rev_gist", "");
+      if (!id) { const g = (await gh("https://api.github.com/users/jung86/gists?per_page=100")).find((x) => x.files && x.files["yameong-revoked.json"]); id = g ? g.id : ""; }
+      if (!id) return;
+      const f = (await gh("https://api.github.com/gists/" + id)).files["yameong-revoked.json"];
+      const o = JSON.parse(f.truncated ? await (await fetch(f.raw_url, { cache: "no-store" })).text() : f.content);
+      const h = (o.h || []).map(String).sort();
+      if (!await verify(PUB, "YAMEONGREV1:" + o.t + ":" + h.join(","), String(o.sig || ""))) { log("취소 목록 서명이 맞지 않아요"); return; }
+      put("rev_gist", id);
+      if (Number(o.t) >= Number(get("rev_t", "0"))) { put("rev_t", String(o.t)); put("rev_h", JSON.stringify(h)); }
+      await checkLicense();
+    } catch (e) { log("취소 목록 확인 못 함: " + (e && e.message || e)); }
+  }
+  const allowed = () => L.licensed && !L.revoked;
+  function blockedNote(i) {
+    S.ctl[i].note = L.revoked ? "사용이 취소된 폰" : "허락 필요";
+    log(L.revoked ? "사용이 취소된 폰이라 시작할 수 없습니다" : "허락받지 않은 폰이라 시작할 수 없습니다");
+  }
+
   // ---------------- service ----------------
   const MODE_KO = ["충전", "방전", "브레이크인", "사이클", "맥스부스트", "터보", "3단 충전", "매칭"];
   const S = {
@@ -658,7 +725,7 @@
     S.ready = true; S.reconnectTry = 0;
     cancel("connTimeout");
     log("준비 완료: " + S.deviceName);
-    keepAwake();
+    keepAwake(); refreshRev();
     setTimeout(() => { send(P.handshake(), "인사(0x57)"); send(P.sysQuery(), "충전기 설정 읽기"); later("poll", 500, poll); }, 500);
   }
   // Earlier choice: browsers that remember permitted devices (Chrome) reconnect without the chooser.
@@ -835,6 +902,7 @@
   }
   function startLoad(i) {
     if (!S.ready) { log("연결되지 않아 시작할 수 없습니다"); return; }
+    if (!allowed()) { blockedNote(i); return; }
     if (!S.last[i] || S.last[i].voltageMv < 800) { log(i + 1 + "번 전지가 없어 부하 등급을 시작하지 않아요"); return; }
     if (S.load[i] && S.load[i].active()) return;
     const t = new LoadTest(loadSettings());
@@ -880,6 +948,7 @@
   }
   function startSlot(i) {
     if (!S.ready) { log("연결되지 않아 시작할 수 없습니다"); return; }
+    if (!allowed()) { blockedNote(i); return; }
     const c = S.ctl[i], t0 = now();
     if (c.state !== "off" && t0 - c.lastStart < 10000) { log(i + 1 + "번 이미 시작 중이라 다시 보내지 않습니다"); return; }
     S.load[i] = null;
@@ -922,7 +991,7 @@
     }
     const o = { running: true, bt: !!navigator.bluetooth, web: true, hasDevice: !!S.device, connecting: S.connecting, ready: S.ready, device: S.deviceName,
       fwVer: S.fwVersion, hw: S.hwVersion, model: S.model, slotCount: S.slotCount, modelName: modelName(), chargers: [], surveying: false, scanning: false,
-      cfg: Cfg.toJson(S.cfg), code: "", licensed: false, admin: false, adminApp: false, revoked: false, slots,
+      cfg: Cfg.toJson(S.cfg), code: L.code, licensed: L.licensed && !L.revoked, admin: false, adminApp: false, revoked: L.revoked, slots,
       fw: { phase: "idle", cur: 0, pkt: 0, size: 16, msg: "", what: "" } };
     if (S.sys) o.sys = { mode: S.sys.mode, sleepMin: S.sys.sleepMin, lcd: S.sys.lcd };
     return JSON.stringify(o);
@@ -969,10 +1038,11 @@
     clip: () => "",
     openUrl: (u) => { if (/^https:\/\/github\.com\//.test(u)) window.open(u, "_blank"); },
     // Firmware and admin tools are only in the Android app.
-    fwStart: () => {}, setLicense: () => false, setAdminKey: () => false, makeLicense: () => "", issuedExport: () => "{}", importIssued: () => -1,
+    fwStart: () => {}, setLicense: () => false, setLicenseAsync, setAdminKey: () => false, makeLicense: () => "", issuedExport: () => "{}", importIssued: () => -1,
     adminLogout: () => {}, setIssuedInfo: () => {}, setGhToken: () => {}, setRevoked: () => {},
   };
-  window.OctaWeb = { P, Cfg, LoadTest, S, autoConnect };
+  window.OctaWeb = { P, Cfg, LoadTest, S, L, autoConnect, verify, codeHash, checkLicense, refreshRev };
+  checkLicense().then(refreshRev);
   autoConnect();
 })();
 </script>
@@ -1278,7 +1348,7 @@ for (let i = 0; i < 8; i++) {
     const b = e.currentTarget, s = lastState && lastState.slots ? lastState.slots[i] : null;
     const running = s && (s.status === 2 || s.status === 3 || s.status === 4 || s.pending || loadOn(s));
     tapFeedback(b, running ? "정지…" : "시작…");
-    if (running) Octa.stop(i); else Octa.start(i);
+    if (running) Octa.stop(i); else if (!locked()) Octa.start(i);
   };
 }
 const BADGE_MODE = { 0: ["충전", "#e11d48"], 1: ["방전", "#2563eb"], 2: ["브레이크인", "#d97706"], 3: ["사이클", "#7c3aed"], 4: ["부스트", "#db2777"], 5: ["터보", "#ea580c"], 6: ["3단 충전", "#0d9488"] };
@@ -1317,6 +1387,7 @@ function render(st) {
   form2.style.display = "";
   document.getElementById("advSum").textContent = "고급 설정 / 연결 / 기록";
   document.getElementById("revBanner").style.display = st.revoked ? "" : "none";
+  document.getElementById("lockBanner").style.display = st.ready && st.code && !st.revoked && !st.licensed && !st.admin ? "" : "none";
   document.getElementById("connHint").style.display = st.running && !st.ready ? "" : "none";
   slotsEl.classList.toggle("off", !st.ready);
   if (!st.running) { conn.textContent = st.bt === false ? "블루투스 권한이 필요합니다. 맨 아래 \"다시 연결\"을 누르세요" : "서비스 꺼짐. \"다시 연결\"을 누르세요"; return; }
@@ -1326,7 +1397,9 @@ function render(st) {
   if (st.sys && JSON.stringify(st.sys) !== sysShown) { sysShown = JSON.stringify(st.sys); renderSys(st.sys); }
   const cm = st.sys ? (st.sys.mode === 0 ? "Expert" : st.sys.mode === 1 ? "Easy" : "모드 " + st.sys.mode) : "확인 중";
   const c2 = st.cfg || cfg;
-  document.getElementById("modeLine").textContent = `기본 모드 ${MODES[c2.mode || 0][0]}` + (cfg && ownSlots().length ? ` · ✎ ${ownSlots().map((i) => i + 1).join("·")}번은 개별 모드` : "") + (st.sys ? "" : " · 충전기 설정 읽는 중");
+  const own = ownSlots(), ml = document.getElementById("modeLine");
+  ml.textContent = `기본 모드 ${MODES[(cfg || c2).mode || 0][0]}` + (own.length ? ` · ✎ ${own.map((i) => i + 1).join("·")}번은 개별 모드 (눌러서 풀기)` : "") + (st.sys ? (st.sys.mode === 1 ? " · 충전기 간편 모드 (내부저항 측정 안 함)" : "") : " · 충전기 설정 읽는 중");
+  ml.style.cursor = own.length ? "pointer" : "";
   if (cfg && st.cfg && Array.isArray(st.cfg.cells)) cfg.cells = st.cfg.cells;
   try { renderChargers(st); } catch (e) {}
   // 4-slot NC3000: show only its slots; firmware tools are for the Octa only.
@@ -1418,6 +1491,13 @@ function toast(t) { const c = document.getElementById("conn"); c.textContent = t
 // ---------- charger system settings ----------
 let sys = null, segBusy = 0;
 // Expert / Easy at the top: one tap saves it to the charger.
+// Tapping the mode line clears per-slot modes so every slot follows the base mode.
+document.getElementById("modeLine").onclick = () => {
+  if (!cfg || !ownSlots().length) return;
+  cfg.slotMode = Array(8).fill(-1); sendCfg(); if (lastState) render(lastState);
+  toast(`모든 슬롯을 ${MODES[cfg.mode || 0][0]}${ro(MODES[cfg.mode || 0][0])} 맞췄어요`);
+};
+document.getElementById("easyApply").onclick = () => { const fb = document.getElementById("fwBox"); fb.open = true; fb.scrollIntoView({ behavior: "smooth" }); };
 document.querySelectorAll("#sysSeg button").forEach((b) => b.onclick = () => {
   if (!sys || !lastState || !lastState.ready) return toast("충전기에 연결되면 바꿀 수 있어요");
   const v = Number(b.dataset.v); if (v === sys.mode) return;
@@ -1489,7 +1569,12 @@ document.getElementById("acKeySave").onclick = () => {
   alertish(ok ? "👑 관리자 열쇠를 저장했어요" : "관리자 열쇠가 맞지 않아요. 파일 내용 전체를 붙여넣었는지 확인해 주세요");
 };
 document.getElementById("ghMake").onclick = () => Octa.openUrl("https://github.com/settings/tokens/new?scopes=gist&description=yameong-revoke");
-document.getElementById("ghSave").onclick = () => { const v = document.getElementById("ghTok").value.trim(); if (v) Octa.setGhToken(v); document.getElementById("ghTok").value = ""; };
+// Takes the ghp_/github_pat_ key out of whatever was pasted; anything else gets a clear message.
+document.getElementById("ghSave").onclick = () => {
+  const inp = document.getElementById("ghTok"), m = inp.value.match(/ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}/);
+  if (!m) { document.getElementById("revMsg").textContent = "⚠ GitHub 열쇠가 아니에요. ghp_로 시작하는 글자만 붙여넣어 주세요"; inp.focus(); return; }
+  Octa.setGhToken(m[0]); inp.value = "";
+};
 const codeOf = (v) => (v.replace(/:/g, "").toUpperCase().match(/[0-9A-F]{12}/) || [])[0];
 document.getElementById("revGo").onclick = () => {
   const c = codeOf(document.getElementById("revCode").value); if (!c) return document.getElementById("revMsg").textContent = "충전기 코드 12자리를 넣어 주세요";
@@ -1497,6 +1582,13 @@ document.getElementById("revGo").onclick = () => {
 };
 function confirmRev(c, rev) {
   const box = document.getElementById("revMsg");
+  // Revoking writes the signed list to GitHub, so it needs the GitHub key first: say so instead of a dead button.
+  if (!licSt.gh) {
+    box.dataset.ask = ""; box.textContent = "⚠ 취소하려면 먼저 위에서 GitHub 열쇠를 저장해야 해요. \"GitHub 열쇠 만들기\" → 로그인 → 맨 아래 초록 \"Generate token\" → ghp_로 시작하는 글자 복사 → 앱으로 돌아오기.";
+    const g = document.getElementById("ghRow"); g.scrollIntoView({ behavior: "smooth", block: "center" }); g.style.outline = "2px solid #f59e0b"; setTimeout(() => g.style.outline = "", 4000);
+    return false;
+  }
+  if (licSt.revBusy) { box.textContent = "잠시만요, 이전 작업 중이에요"; return false; }
   if (box.dataset.ask !== c + rev) { box.dataset.ask = c + rev; box.textContent = `${c} 을(를) ${rev ? "취소" : "다시 허락"}할까요? 버튼을 한 번 더 누르면 진행해요.`; return false; }
   box.dataset.ask = ""; Octa.setRevoked(c, rev); return true;
 }
@@ -1507,7 +1599,7 @@ function renderRevoke(st) {
   document.getElementById("ghState").textContent = st.gh ? `GitHub 연결됨: ${st.gh}` : "";
   const box = document.getElementById("revMsg");
   if (st.revMsg && !box.dataset.ask) box.textContent = st.revMsg;
-  ["revGo"].forEach((id) => document.getElementById(id).disabled = !!st.revBusy || !st.gh);
+
   const list = (st.issued || []).slice().sort((a, b) => b.t - a.t);
   const sig = JSON.stringify(list) + st.revBusy + st.gh;
   if (sig === issuedSig) return; issuedSig = sig;
@@ -1525,7 +1617,7 @@ function renderRevoke(st) {
       <small style="color:var(--dim);font-family:ui-monospace,monospace">${x.code} · ${ds} 허락</small>
       <div style="display:flex;gap:6px">
         <button class="sec isEdit" data-c="${x.code}" style="padding:6px 10px;flex:1">이름·기종 고치기</button>
-        <button class="${x.revoked ? "sec" : "bad"} isRev" data-c="${x.code}" data-r="${x.revoked ? 0 : 1}" style="padding:6px 10px" ${st.revBusy || !st.gh ? "disabled" : ""}>${x.revoked ? "다시 허락" : "취소"}</button>
+        <button class="${x.revoked ? "sec" : "bad"} isRev" data-c="${x.code}" data-r="${x.revoked ? 0 : 1}" style="padding:6px 10px">${x.revoked ? "다시 허락" : "취소"}</button>
       </div>
       <div class="isForm" data-c="${x.code}" style="display:none;gap:6px;grid-template-columns:1fr auto auto">
         <input maxlength="20" value="${esc(x.name || "")}" placeholder="누구인지" style="background:#111827;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0">
@@ -1659,7 +1751,7 @@ dEl.addEventListener("touchend", (e) => {
 const dModesEl = document.getElementById("dModes");
 dModesEl.innerHTML = `<button data-m="-1" style="--mc:#475569">기본 따라가기</button>` + MODES.map(([n, c], m) => `<button data-m="${m}" style="--mc:${c}">${n}</button>`).join("");
 dModesEl.querySelectorAll("button").forEach((b) => b.onclick = () => { if (detailSlot >= 0) setSlotMode(detailSlot, Number(b.dataset.m)); });
-document.getElementById("dGo").onclick = (e) => { if (detailSlot >= 0) { Octa.start(detailSlot); tapFeedback(e.currentTarget, `✓ ${MODES[slotModeOf(detailSlot)][0]} 시작 보냈어요`, 4000); } };
+document.getElementById("dGo").onclick = (e) => { if (detailSlot >= 0 && !locked()) { Octa.start(detailSlot); tapFeedback(e.currentTarget, `✓ ${MODES[slotModeOf(detailSlot)][0]} 시작 보냈어요`, 4000); } };
 document.getElementById("dStop").onclick = (e) => { if (detailSlot >= 0) { Octa.stop(detailSlot); tapFeedback(e.currentTarget, "■ 정지 보냈어요", 2000); } };
 document.getElementById("dCurve").onclick = () => { if (detailSlot >= 0) Octa.requestCurve(detailSlot); };
 function renderCurve(i) {
@@ -1871,7 +1963,7 @@ function renderLoad(force) {
     rows.push(`<div class="lrow"><b>${i + 1}</b><span>${nm ? `<b style="color:var(--fg)">${esc(nm)}</b> · ` : ""}${esc(txt)}</span><button class="${on ? "bad" : "sec"} lGo" data-i="${i}" ${st.ready ? "" : "disabled"}>${on ? "■" : "▶"}</button></div>`);
   });
   document.getElementById("lSlots").innerHTML = rows.length ? rows.join("") : '<div class="note">전지를 꽂으면 여기에 나와요.</div>';
-  document.querySelectorAll(".lGo").forEach((b) => b.onclick = () => { const i = Number(b.dataset.i), s = lastState.slots[i]; if (loadOn(s)) Octa.stop(i); else Octa.startLoad(i); tapFeedback(b, "…", 2500); });
+  document.querySelectorAll(".lGo").forEach((b) => b.onclick = () => { const i = Number(b.dataset.i), s = lastState.slots[i]; if (loadOn(s)) Octa.stop(i); else if (!locked()) Octa.startLoad(i); tapFeedback(b, "…", 2500); });
   // Results
   loadRecsNow();
   const sig = JSON.stringify(lRecs.map((r) => r.t)) + lRoundSel.value + lSel;
@@ -1918,6 +2010,7 @@ document.getElementById("lAll").onclick = (e) => {
   const todo = sl.map((s, i) => i < n && s.voltageMv > 800 && !(s.status === 2 || s.status === 3 || s.status === 4 || s.pending || loadOn(s)) ? i : -1).filter((i) => i >= 0);
   if (!todo.length) return toast("시작할 전지가 없어요 (비었거나 이미 진행 중)");
   saveL();
+  if (locked()) return;
   tapFeedback(e.currentTarget, `▶ ${todo.length}개 시작 중…`, 4000);
   todo.forEach((i, k) => setTimeout(() => Octa.startLoad(i), k * 250));
 };
@@ -1957,12 +2050,21 @@ function tick() {
   if (logEl.offsetParent) { logEl.textContent = Octa.log(); }
 }
 setInterval(tick, 1000); tick();
+// Starting needs this charger to be allowed (or the admin's phone); a revoked one never starts.
+function locked() {
+  const st = lastState || {};
+  if (st.revoked) { toast("이 충전기는 사용이 취소됐어요. 관리자에게 문의해 주세요"); return true; }
+  if (st.licensed || st.admin) return false;
+  toast("이 충전기는 아직 허락을 받지 않았어요. 위 \"카톡으로 허락 요청 보내기\"를 눌러 주세요"); return true;
+}
+document.getElementById("lockAsk").onclick = () => document.getElementById("licAsk").click();
 // Starts every slot that holds a battery and is not already running, each in its own mode.
 document.getElementById("btnAll").onclick = (e) => {
   const sl = lastState && lastState.slots ? lastState.slots : [];
   const todo = sl.map((s, i) => i < (lastState.slotCount || 8) && s.voltageMv > 100 && !(s.status === 2 || s.status === 3 || s.status === 4 || s.pending || loadOn(s)) ? i : -1).filter((i) => i >= 0);
   if (!lastState || !lastState.ready) return toast("충전기에 연결되면 시작할 수 있어요");
   if (!todo.length) return toast("시작할 슬롯이 없어요 (배터리가 없거나 이미 진행 중)");
+  if (locked()) return;
   tapFeedback(e.currentTarget, `▶ ${todo.length}개 시작 중…`, 5000);
   todo.forEach((i) => Octa.start(i));
   const own = ownSlots().filter((i) => todo.includes(i));
@@ -1991,7 +2093,7 @@ document.getElementById("btnCopy").onclick = () => { Octa.copy(Octa.log()); toas
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
 
   document.head.insertAdjacentHTML("beforeend", `<style>
-    #fwBox, #adminCard, #revBanner, .webHide { display:none !important; }
+    #fwBox, #adminCard, #easyBox, .webHide { display:none !important; }
     #webConn { display:grid; gap:8px; border-color:#2563eb; }
     #webConn button { min-height:48px; font-size:16px; }
     #webConn .row { display:flex; gap:8px; flex-wrap:wrap; }
@@ -2020,6 +2122,28 @@ document.getElementById("btnCopy").onclick = () => { Octa.copy(Octa.log()); toas
     $("webPickAll").onclick = () => Octa.pick(true);
   }
 
+
+  // Approval is per phone on the web: show this phone's code, ask the admin by KakaoTalk, paste the reply.
+  const lock = $("lockBanner");
+  lock.innerHTML = `<b>🔒 이 폰은 아직 허락을 받지 않았어요.</b> 허락을 받아야 충전·매칭·부하 등급을 시작할 수 있어요.
+    <div class="note" style="margin-top:6px">이 폰의 코드: <b id="webCode" style="font-family:ui-monospace,monospace"></b></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="sec" id="lockAsk">카톡으로 허락 요청 보내기</button><button id="lockPaste">받은 허락 코드 넣기</button></div>
+    <small class="note" id="lockMsg"></small>`;
+  $("revBanner").innerHTML = "<b>⛔ 이 폰은 사용이 취소됐어요.</b> 관리자에게 문의해 주세요.";
+  const reqText = () => `야멍 허락 요청 ${OctaWeb.L.code} [웹]\n(관리자는 이 메시지를 복사한 뒤 야멍 앱을 열면 돼요)`;
+  $("lockAsk").onclick = () => Octa.share(reqText());
+  $("lockPaste").onclick = async () => {
+    let t = "";
+    try { if (navigator.clipboard && navigator.clipboard.readText) t = await navigator.clipboard.readText(); } catch (e) {}
+    if (!/야멍 허락 코드/.test(t)) t = window.prompt("관리자에게 받은 \"야멍 허락 코드 …\" 메시지를 붙여넣으세요") || "";
+    const m = t.match(/야멍 허락 코드 ([0-9A-F]{12}) ([A-Za-z0-9_-]{80,90})/);
+    const say = (x) => { $("lockMsg").textContent = x; toast(x); };
+    if (!m) return say("허락 코드를 찾지 못했어요");
+    if (m[1] !== OctaWeb.L.code) return say("이 허락 코드는 다른 폰 것이에요 (" + m[1] + ")");
+    say(await Octa.setLicenseAsync(m[2]) ? "✅ 허락됐어요. 이제 시작할 수 있어요" : "허락 코드가 맞지 않아요");
+    try { tick(); } catch (e) {}
+  };
+
   // Header: switching chargers opens the browser's chooser.
   $("chgBtn").onclick = () => Octa.pick(false);
   $("btnForget").onclick = () => Octa.pick(false);
@@ -2041,6 +2165,8 @@ document.getElementById("btnCopy").onclick = () => { Octa.copy(Octa.log()); toas
   render = function (st) {
     baseRender(st);
     $("fwBox").style.display = "none";
+    $("webCode").textContent = st.code;
+    lock.style.display = !st.licensed && !st.revoked ? "" : "none";
     $("connHint").style.display = st.hasDevice && !st.ready ? "" : "none";
     box.style.display = st.ready ? "none" : "";
     if (hasBt && !st.ready) {
