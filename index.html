@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a1230">
+<!-- Built by web/build.mjs from android/app/src/main/assets/ui.html. Edit those files, not this one. -->
+<title>야멍</title>
+<style>
+  :root { --bg:#0a1230; --bg2:#0e1733; --card:#121c3d; --card2:#16224a; --line:#26325c; --fg:#eef2ff; --dim:#94a3c4; --ok:#22c55e; --warn:#f5b041; --bad:#ef4444; --acc:#3b82f6; --yel:#ffd166; --sky:#7dd3fc; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font-family: "Noto Sans KR", system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--fg); font-size:15px; }
+  header { position:sticky; top:0; z-index:2; background:linear-gradient(#0b1020, #0b1020ee); backdrop-filter:blur(6px); padding:10px 14px 8px; border-bottom:1px solid var(--line); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  h1 { font-size:21px; margin:0; flex:1; letter-spacing:-.5px; white-space:nowrap; }
+  h1 .y { color:var(--yel); font-weight:800; } h1 .p { color:var(--sky); font-size:13px; font-weight:700; margin-left:3px; vertical-align:3px; }
+  button { background:var(--acc); color:#fff; border:0; border-radius:10px; padding:0 14px; min-height:40px; font-size:14px; font-weight:700; font-family:inherit; }
+  button:active { transform:scale(.97); }
+  button.sec { background:var(--card2); border:1px solid var(--line); } button.bad { background:#b4232a; }
+  button:disabled { opacity:.45; }
+  #conn { font-size:12.5px; color:var(--dim); width:100%; display:flex; align-items:center; gap:6px; }
+  #conn::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--dot,#64748b); flex:none; }
+  header.on #conn { --dot:var(--ok); }
+  .selall { display:flex; align-items:center; gap:5px; font-size:13px; color:var(--dim); }
+  main { padding:12px; display:grid; gap:12px; max-width:900px; margin:auto; }
+  .warnbox { background:#14203f; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.55; color:var(--dim); }
+  .warnbox b { color:var(--fg); }
+  #modeLine { font-size:12.5px; color:var(--warn); width:100%; }
+  .slots { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+  .slot { background:var(--card); border:1px solid var(--line); border-top:4px solid var(--mc,#6b7280); border-radius:10px; padding:5px 6px 6px; display:grid; gap:2px; min-width:0; cursor:pointer; }
+  .slot.on { outline:2px solid #3b82f6; }
+  .slot .st:empty { display:none; }
+  h1:empty { display:none; }
+  .seg { display:flex; width:100%; background:#0b1020; border:1px solid var(--line); border-radius:11px; padding:3px; gap:3px; }
+  .seg button { flex:1; min-height:38px; background:transparent; color:var(--dim); font-size:14px; }
+  .seg button.on { background:#7c3aed; color:#fff; }
+  #btnAll, #btnStopAll { flex:1; min-height:46px; font-size:15.5px; }
+  .slot .tg { min-height:30px; padding:0; font-size:12px; margin-top:3px; border-radius:7px; }
+  .slot .tg.run { background:#334155; }
+  button { touch-action:manipulation; user-select:none; -webkit-user-select:none; transition:transform .06s, filter .06s; }
+  button:active { filter:brightness(1.25); }
+  .slots.off .slot { opacity:.45; }
+  .slot .pm { font-size:10.5px; font-weight:800; color:var(--pc,#94a3b8); white-space:nowrap; }
+  .slot .st { font-size:10.5px; padding:1px 5px; justify-self:start; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  .slot .v { font-size:19px; letter-spacing:-.6px; }
+  .slot .v small { font-size:11px; margin-left:1px; }
+  .slot .v.empty { font-size:14px; padding:3px 0; }
+  .slot .row2 { font-size:11px; }
+  .slot .meta { font-size:11px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .slot .hbar { height:3px; }
+  .dmodes { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px 0; }
+  .dmodes button { min-height:38px; padding:0 2px; font-size:13px; background:var(--card); border:1px solid var(--line); border-bottom:3px solid var(--mc); color:var(--fg); }
+  .dmodes button.on { background:var(--mc); color:#fff; }
+  .slot:nth-child(even) { background:var(--bg2); }
+  .slot .top { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+  .slot .no { font-weight:800; color:var(--yel); font-size:15px; display:flex; align-items:center; gap:4px; }
+  .slot .no input { width:16px; height:16px; margin:0; }
+  .st { font-size:11.5px; font-weight:800; padding:3px 8px; border-radius:6px; background:var(--mc,#6b7280); color:#fff; white-space:nowrap; }
+  .v { font-size:28px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.5px; line-height:1.1; }
+  .v small { font-size:14px; color:var(--dim); font-weight:600; margin-left:2px; }
+  .v.empty { color:#475569; font-size:20px; }
+  .row2 { display:flex; justify-content:space-between; font-size:13px; font-variant-numeric:tabular-nums; }
+  .row2 .a { color:#fca5a5; font-weight:700; } .row2 .a.neg { color:#93c5fd; }
+  .meta { font-size:12px; color:var(--dim); line-height:1.5; font-variant-numeric:tabular-nums; }
+  .hbar { height:6px; background:#0b1020; border-radius:3px; overflow:hidden; } .hbar i { display:block; height:100%; width:0; border-radius:3px; background:var(--ok); transition:width .4s; }
+  .ctl { font-size:11.5px; color:var(--warn); min-height:15px; }
+  .btns { display:flex; gap:6px; } .btns button { flex:1; min-height:36px; padding:0 4px; font-size:13px; }
+  details { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:0 12px; }
+  details[open] { padding-bottom:12px; }
+  summary { font-weight:800; cursor:pointer; padding:13px 0; list-style:none; display:flex; justify-content:space-between; align-items:center; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"▾"; color:var(--dim); transition:transform .2s; } details[open] > summary::after { transform:rotate(180deg); }
+  .modes { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .modes button { min-height:38px; padding:0 4px; font-size:13px; background:var(--card2); border:1px solid var(--line); border-bottom:3px solid var(--mc); }
+  .modes button.on { background:var(--mc); border-color:var(--mc); }
+  .fr select { min-width:150px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; }
+  .chips button.on { background:var(--acc); border-color:var(--acc); }
+  .form { display:grid; gap:8px; margin-top:10px; }
+  .fr { display:grid; grid-template-columns:1fr auto; gap:4px 10px; align-items:center; background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .fr label { font-size:14px; font-weight:600; }
+  .fr .dv { grid-column:1/-1; justify-self:start; font-size:11px; font-weight:700; color:#64748b; background:#e2e8f0; border-radius:6px; padding:1px 7px; cursor:pointer; }
+  .fr .dv:empty { display:none; }
+  .fr .dv.is { color:#047857; background:#d1fae5; }
+  #modeReset { margin:0 0 10px; }
+  .fr small { grid-column:1/-1; color:var(--dim); font-size:12px; line-height:1.45; }
+  .step { display:flex; align-items:center; gap:4px; }
+  .step button { min-height:38px; width:38px; padding:0; font-size:20px; background:var(--card2); border:1px solid var(--line); }
+  .step input { width:78px; text-align:center; font-weight:800; font-variant-numeric:tabular-nums; }
+  .step .u { font-size:12px; color:var(--dim); min-width:26px; }
+  input[type=number], select { background:#0b1020; color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:8px; font-size:15px; font-family:inherit; min-height:38px; }
+  input[type=checkbox] { accent-color:var(--acc); }
+  .sw { appearance:none; -webkit-appearance:none; width:46px; height:26px; border-radius:13px; background:#334155; position:relative; transition:background .2s; margin:0; }
+  .sw::after { content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:left .2s; }
+  .sw:checked { background:var(--acc); } .sw:checked::after { left:23px; }
+  .fwbtns { display:grid; gap:8px; margin-top:10px; }
+  .fwbtns .minor { display:flex; gap:8px; flex-wrap:wrap; } .fwbtns .minor button { flex:1; font-size:12.5px; }
+  .note { color:var(--dim); font-size:12.5px; line-height:1.55; display:block; }
+  #log { font-family: ui-monospace, monospace; font-size:11px; max-height:260px; overflow:auto; white-space:pre-wrap; color:var(--dim); margin-top:8px; }
+  .raw { font-family: ui-monospace, monospace; font-size:10px; color:#5c6372; word-break:break-all; display:none; }
+  body.showraw .raw { display:block; }
+  #detail { display:none; position:fixed; inset:0; z-index:8; background:var(--bg); overflow:auto; padding:14px; }
+  #detail h2 { margin:0 0 10px; font-size:18px; display:flex; justify-content:space-between; align-items:center; }
+  #dTitle { color:var(--yel); }
+  .kv { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .kv div { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .kv b { display:block; font-size:19px; font-variant-numeric:tabular-nums; }
+  .kv span { font-size:12px; color:var(--dim); }
+  .lt { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; margin-top:6px; }
+  .lt th { font-size:11px; color:var(--dim); font-weight:600; text-align:right; padding:4px 3px; border-bottom:1px solid var(--line); }
+  .lt td { padding:7px 3px; text-align:right; border-bottom:1px solid #1b2650; }
+  .lt th:first-child, .lt td:first-child { text-align:left; }
+  .lt tr.sel td { background:#16224a; }
+  .lt .code { font-weight:800; color:var(--yel); letter-spacing:.3px; }
+  .gr { display:inline-block; min-width:24px; text-align:center; border-radius:6px; font-weight:800; font-size:13px; color:#0a1230; padding:1px 0; }
+  .gS { background:#ffd166; } .gA { background:#7dd3fc; } .gB { background:#86efac; } .gC { background:#94a3b8; }
+  .lgrid { display:grid; grid-template-columns:auto 1fr 1fr; gap:6px 8px; align-items:center; font-size:13px; margin-top:6px; }
+  .lgrid input { width:100%; text-align:right; font-weight:700; }
+  .lrow { display:flex; align-items:center; gap:8px; padding:7px 2px; border-bottom:1px solid #1f2937; font-size:13.5px; }
+  .lrow b { color:var(--yel); min-width:22px; } .lrow span { flex:1; color:var(--dim); } .lrow button { flex:none; min-height:32px; padding:0 10px; font-size:12.5px; }
+  canvas { width:100%; height:220px; background:var(--card); border:1px solid var(--line); border-radius:10px; margin-top:10px; }
+</style>
+
+</head><body>
+<header id="hdr">
+  <h1></h1>
+  <button id="btnAll">▶ 전체 시작</button>
+  <button id="btnStopAll" class="bad">■ 전체 정지</button>
+  <div style="display:flex;align-items:center;gap:8px;flex-basis:100%"><div id="conn" style="flex:1">서비스 시작 중…</div><button class="sec" id="chgBtn" style="flex:none;padding:6px 10px;font-size:13px">🔄 충전기 바꾸기</button></div>
+  <div id="chgPanel" style="display:none;flex-basis:100%;background:#0b1020;border:1px solid var(--line);border-radius:12px;padding:8px"><div class="note" id="chgHead">주변 충전기를 찾는 중…</div><div id="chgList" style="display:grid;gap:6px;margin-top:6px"></div></div>
+  <div class="seg" id="sysSeg"><button data-v="0">전문가 (Expert)</button><button data-v="1">간편 (Easy)</button></div>
+  <div id="modeLine"></div>
+</header>
+<div id="detail">
+  <h2><button class="sec" id="dPrev" style="padding:8px 14px">‹</button><span id="dTitle" style="flex:1;text-align:center">1번 상세</span><button class="sec" id="dNext" style="padding:8px 14px">›</button><button class="sec" id="dClose" style="margin-left:8px">닫기</button></h2>
+  <div id="dDots" style="display:flex;justify-content:center;gap:7px;margin:-2px 0 10px"></div>
+  <div class="meta">이 슬롯 모드 (값은 "충전 설정"에서 모드별로 바꿔요)</div>
+  <div class="dmodes" id="dModes"></div>
+  <div class="fr" style="margin:0 0 8px"><label for="dCell">이 슬롯 전지 이름</label><input id="dCell" maxlength="12" style="background:#0b1220;color:#f8fafc;border:1px solid #334155;border-radius:10px;padding:10px;font-size:16px;font-weight:700" placeholder="예: A1 (매칭 기록용)"></div>
+  <div id="dEta" style="font-size:13.5px;font-weight:700;color:#fde68a;margin:0 0 8px"></div>
+  <div class="btns" style="margin-bottom:10px"><button id="dGo">▶ 이 모드로 시작</button><button class="sec" id="dStop">■ 정지</button></div>
+  <div class="kv" id="dKv"></div>
+  <canvas id="dChart" width="900" height="440"></canvas>
+  <div class="meta" style="margin-top:6px"><span style="color:#4c8dff">■</span> 전압 &nbsp; <span style="color:#d29922">■</span> 전류 &nbsp; (5초마다 기록, 앱이 꺼져 있어도 서비스가 계속 기록)</div>
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="sec" id="dCsv">CSV 복사</button></div>
+  <h2 style="margin-top:18px;font-size:16px"><span>충전기 자체 기록 곡선</span><button class="sec" id="dCurve">다시 불러오기</button></h2>
+  <div class="meta" id="dCurveInfo">충전기가 이번 작업 시작부터 저장해 둔 전압 곡선입니다. 앱을 켜기 전 구간도 들어 있습니다.</div>
+  <canvas id="dCurveChart" width="900" height="440"></canvas>
+  <div class="meta" id="dNote" style="margin-top:10px"></div>
+</div>
+<main>
+  <details id="adminCard" style="display:none;background:#2a2207;border:1px solid #7a5a12;border-radius:14px;padding:0 12px">
+    <summary style="color:var(--yel)" id="acSum">👑 관리자 (허락 · 취소)</summary>
+    <div style="display:grid;gap:8px">
+    <div id="acKeyRow" style="display:grid;gap:6px">
+      <small class="note">처음 한 번: 관리자 열쇠 파일 내용을 아래에 붙여넣고 저장하세요.</small>
+      <input id="acKey" placeholder="관리자 열쇠 붙여넣기" style="background:#0b1020;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px">
+      <button id="acKeySave">관리자 열쇠 저장</button>
+    </div>
+    <div id="acTools" style="display:none;gap:6px">
+      <small class="note">상대가 보낸 "야멍 허락 요청" 카톡 메시지(또는 12자리 충전기 코드)를 붙여넣으세요.</small>
+      <input id="acReq" placeholder="허락 요청 메시지 붙여넣기" style="background:#0b1020;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px">
+      <input id="acName" maxlength="20" placeholder="누구인지 (예: 철수)" style="background:#0b1020;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px">
+      <button id="acOk">허락하고 카톡으로 보내기</button>
+      <button class="sec" id="acSelf">지금 연결된 내 충전기 허락</button>
+      <button class="sec" id="acExp" style="margin-top:8px">허락 목록 다른 폰으로 보내기</button>
+      <button class="sec" id="acOff" style="margin-top:8px">이 폰에서 관리자 끄기</button>
+      <div id="acMsg" class="note"></div>
+      <b style="color:var(--yel);font-size:15px;margin-top:8px">⛔ 허락 취소</b>
+      <div id="ghRow" style="display:grid;gap:6px">
+        <small class="note">취소하려면 처음 한 번 GitHub 열쇠가 필요해요. ① 아래 버튼을 눌러 GitHub에 로그인 ② 맨 아래 초록 "Generate token" ③ 나온 ghp_로 시작하는 글자를 복사 ④ 이 앱으로 돌아오면 자동 저장돼요.</small>
+        <button class="sec" id="ghMake">GitHub 열쇠 만들기 (한 번만)</button>
+        <input id="ghTok" placeholder="또는 ghp_… 붙여넣기" style="background:#0b1020;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px">
+        <button class="sec" id="ghSave">GitHub 열쇠 저장</button>
+      </div>
+      <small class="note" id="ghState"></small>
+      <div id="issuedList" style="display:grid;gap:6px"></div>
+      <div style="display:flex;gap:6px"><input id="revCode" placeholder="충전기 코드 12자리" style="flex:1;min-width:0;background:#0b1020;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px"><button class="bad" id="revGo">취소</button></div>
+      <div id="revMsg" class="note"></div>
+    </div>
+    </div>
+  </details>
+  <div id="revBanner" class="warnbox" style="display:none;border-color:#b91c1c"><b>⛔ 이 충전기는 사용이 취소됐어요.</b> 관리자에게 문의해 주세요.</div>
+  <div class="warnbox" id="connHint" style="display:none;border-color:#b45309"><b>📶 충전기 연결 중…</b> 충전기 전원이 켜져 있고 폰 블루투스가 켜져 있는지 확인하세요. 1분 넘게 안 되면 맨 아래 "다시 연결"을 누르세요.</div>
+  <div class="warnbox" style="padding:7px 10px"><b>▶ 시작</b> 버튼으로 바로 시작해요. 슬롯을 누르면 그 슬롯의 모드를 바꾸고 그래프를 볼 수 있어요.</div>
+  <div class="slots" id="slots"></div>
+  <details open>
+    <summary>충전 설정</summary>
+    <div class="modes" id="modes"></div>
+    <div class="note" id="modeHelp" style="margin:6px 0 4px"></div>
+    <div id="modeEta" style="margin:0 0 10px;font-size:13.5px;font-weight:700;color:#fde68a"></div>
+    <button class="sec" id="modeReset">↺ 네오챔프 기본값으로</button>
+    <div id="biRow" style="display:none;margin:0 0 10px">
+      <div class="fr"><label for="biStep">브레이크인 회차</label><select id="biStep"></select>
+      <small>레시피: 새 전지는 먼저 <b>방전 500mA 한 번</b> → 브레이크인을 <b>10회</b>, 회차마다 용량 300 → 1200으로 올려요 (회차당 2일 안팎, 전체 25일쯤). 전류는 레시피대로 0.1A 이상이에요. 열 안 나게, 선풍기 바람 금지. 낮은 전류에선 -ΔV가 잘 안 잡혀서 <b>넣는 용량과 시간으로만</b> 멈춰요.</small></div>
+    </div>
+    <div class="chips" id="presetRow">
+      <button class="sec preset" data-p="race">🏁 추가 충전 1.5A (레이스장)</button>
+      <button class="sec preset" data-p="calm">🌙 기초 충전 0.8A (전날)</button>
+      <button class="sec preset" data-p="neoSafe">🛡️ 보관 / 연습</button>
+    </div>
+    <div class="form" id="form"></div>
+    <button class="sec" id="moreBtn" style="margin-top:8px;width:100%">세부 설정 더 보기 ▾</button>
+  </details>
+  <details id="matchBox">
+    <summary>🔋 전지 매칭</summary>
+    <small class="note">① 슬롯을 눌러 <b>전지 이름</b>(A1, A2…)을 붙이고 ② <b>매칭</b> 모드로 시작하세요. 방전이 0.9V까지 끝나면 전지마다 용량·내부저항·평균 전압이 저장돼요. 같은 방전 전류로 잰 값끼리만 비교해요.</small>
+    <div class="fr" style="margin-top:8px"><label for="mGroup">한 대에 넣는 전지</label><select id="mGroup"><option value="2">2개</option><option value="4">4개</option></select></div>
+    <div id="mPairs" style="margin-top:8px"></div>
+    <div id="mCells" style="margin-top:10px"></div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="sec" id="mExport">기록 내보내기</button><button class="sec" id="mImport">복사한 기록 불러오기</button></div>
+    <small class="note">폰을 바꾸거나 앱을 지우기 전에 "기록 내보내기"로 카톡·메모에 저장해 두세요. 저장한 글을 복사한 뒤 "복사한 기록 불러오기"를 누르면 돌아와요. 전지를 슬롯에서 빼면 그 슬롯의 전지 이름은 자동으로 비워져요.</small>
+  </details>
+  <details id="loadBox">
+    <summary>⚡ 부하 등급</summary>
+    <small class="note">완충 → 식히기 → <b>같은 전압까지 방전</b> → <b>최대 부하 30초</b>로 전지마다 <b>중간 전압</b>과 <b>출력(W)</b>을 재서 S·A·B·C로 나눠요. 슬롯을 눌러 <b>전지 이름</b>(A1, A2…)을 먼저 붙이세요.</small>
+    <div class="warnbox" style="margin-top:8px;border-color:#6b4a12;color:#fcd34d">이 충전기는 방전이 <b>최대 2.5A</b>라서 4A로 잰 숫자(4.690W·1.178V 같은)와는 비교할 수 없어요. 같은 설정으로 잰 값끼리만 비교하고, 등급 기준도 2.5A용으로 정해요. 방 온도가 낮으면 숫자가 낮게 나와요.</div>
+    <div class="form" id="lForm"></div>
+    <div class="btns" style="margin-top:10px"><button id="lAll">▶ 꽂힌 전지 모두 시작</button><button class="bad" id="lStop">■ 모두 멈춤</button></div>
+    <div id="lSlots" style="margin-top:8px"></div>
+    <div class="fr" style="margin-top:10px"><label for="lRound">결과 회차</label><select id="lRound"></select></div>
+    <div id="lRes"></div>
+    <canvas id="lChart" width="900" height="380" style="display:none;height:190px"></canvas>
+    <div class="meta" id="lChartInfo"></div>
+    <h3 style="margin:14px 0 2px;font-size:15px">등급 기준 <small style="color:var(--dim);font-weight:400">(2.5A용 · 바꾸면 바로 다시 매겨요)</small></h3>
+    <div class="lgrid">
+      <span></span><span class="meta">출력 이상 (W)</span><span class="meta">중간 전압 이상 (V)</span>
+      <span class="gr gS">S</span><input type="number" step="0.001" inputmode="decimal" id="gSW"><input type="number" step="0.001" inputmode="decimal" id="gSV">
+      <span class="gr gA">A</span><input type="number" step="0.001" inputmode="decimal" id="gAW"><input type="number" step="0.001" inputmode="decimal" id="gAV">
+      <span class="gr gB">B</span><span class="meta" style="text-align:right">—</span><input type="number" step="0.001" inputmode="decimal" id="gBV">
+      <span class="gr gC">C</span><span class="meta" style="text-align:right">—</span><span class="meta" style="text-align:right">그 아래</span>
+    </div>
+    <small class="note" style="margin-top:6px">처음 값은 예시예요. 첫 회차를 재 보고 분포를 보고 정하세요. "분포에 맞추기"를 누르면 이 회차 기준으로 위 25%를 S, 다음 25%를 A로 잡아 줘요.</small>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="sec" id="lFit">분포에 맞추기</button><button class="sec" id="lCopy">결과 복사</button><button class="sec" id="lDelRound">이 회차 지우기</button></div>
+  </details>
+  <details>
+    <summary>충전기 설정</summary>
+    <div class="form">
+      <div class="fr"><label for="sysMode">작동 모드</label><select id="sysMode"><option value="0">Expert (전문가)</option><option value="1">Easy (간편)</option></select><small>내부저항(IR)은 Expert에서만 측정돼요</small></div>
+      <div class="fr"><label for="sysLcd">화면 밝기</label><select id="sysLcd"><option value="1">어둡게</option><option value="2">보통</option><option value="3">밝게</option></select></div>
+      <div class="fr"><label for="sysSleep">화면 꺼짐 시간</label><select id="sysSleep"></select></div>
+      <small class="note" id="sysInfo">연결하면 충전기에서 현재 값을 읽어 옵니다</small>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="sec" id="sysRead">다시 읽기</button><button id="sysSave">충전기에 저장</button></div>
+    <h3 style="margin:16px 0 4px;font-size:15px">간편(Easy) 모드 충전 값</h3>
+    <small class="note">간편 모드에서 배터리를 꽂으면 이 값으로 충전해요. 충전기 펌웨어 안에 들어가는 값이라, 바꾼 뒤 아래 "충전기 펌웨어"에서 <b>야멍 메인 화면을 다시 올려야</b> 적용돼요. (정품 값: 1000mA · 1650mV · -ΔV 5mV · 3500mAh · 180분)</small>
+    <div class="form" id="formEasy" style="margin-top:6px"></div>
+  </details>
+  <details id="fwBox">
+    <summary>충전기 펌웨어</summary>
+    <small class="note">충전기 본체 프로그램을 바꿉니다. 올리는 동안 모든 충전이 멈추고, 1~3분 걸립니다. 켤 때 화면은 파일이 조금 커서 3분쯤 걸려요. 폰을 충전기 가까이 두고 앱을 닫지 마세요. 중간에 끊기면 앱이 이어서 보냅니다.</small>
+    <div style="margin-top:10px"><label style="display:flex;gap:8px;align-items:center;font-size:13.5px"><input type="checkbox" id="fwOk" style="width:20px;height:20px;flex:none"> 위험을 이해했고, 문제가 생기면 정품으로 되돌리기를 누르겠습니다</label></div>
+    <div class="fr" style="margin-top:10px">
+      <label>야멍 허락</label><b id="licCode" style="font-family:ui-monospace,monospace;font-size:12px">-</b>
+      <small id="licState">연결하면 보여요</small>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="sec" id="licAsk" style="flex:1">카톡으로 허락 요청 보내기</button>
+    </div>
+ <div id="adminBanner" class="note" style="display:none;margin-top:8px">👑 관리자 앱이에요. 처음 한 번, 관리자 열쇠 파일 내용을 복사한 뒤 이 앱을 다시 열면 관리자로 설정돼요.</div>
+    <div id="adminTools" style="display:none;margin-top:8px;gap:8px">
+      <button class="sec" id="mkSelf">👑 관리자: 이 충전기 허락</button>
+    </div>
+    <div id="adminAsk" class="note" style="margin-top:6px"></div>
+    <div class="fwbtns">
+      <button id="fwMain">🐶 야멍 메인 화면 + 켤 때 그림</button>
+      <button class="sec" id="fwBoot">켤 때 그림만 올리기</button>
+      <button class="sec" id="fwOfficial">정품 1.40으로 되돌리기</button>
+      <div class="minor" id="fwTestRow" style="display:none"><button class="sec" id="fwCheck">확인용: 5초 빨간 화면</button><button class="sec" id="fwTest">시험 (Language → Yameong)</button></div>
+    </div>
+    <div id="fwState" style="margin-top:8px;font-weight:600"></div>
+    <div class="hbar" id="fwBarBox" style="height:8px;margin-top:6px;display:none"><i id="fwBar" style="background:var(--acc)"></i></div>
+  </details>
+  <details>
+    <summary id="advSum">고급 / 기록</summary>
+    <div class="form" id="form2"></div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="sec" id="btnConnect">다시 연결</button>
+      <button class="sec" id="btnForget">다른 충전기 찾기</button>
+      <button class="sec" id="btnRaw">원본 바이트 보기</button>
+      <button class="sec" id="btnCopy">기록 복사</button>
+      <button class="bad" id="btnQuit">앱 종료</button>
+    </div>
+    <div id="log"></div>
+  </details>
+</main>
+<script>
+// Web version of the Android service (OctaService, Proto, Config, LoadTest), for Web Bluetooth browsers:
+// Chrome on Android, Bluefy on iPhone. It gives ui.html the same `Octa` object the Android app injects,
+// so the screens are the same. Firmware upload and the admin tools stay in the Android app.
+(function () {
+  "use strict";
+  const SVC = 0xffe0, CHR = 0xffe1;
+  const LS = "octa.";
+  const get = (k, d) => { const v = localStorage.getItem(LS + k); return v === null ? d : v; };
+  const put = (k, v) => localStorage.setItem(LS + k, v);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const int = (v, d) => { const n = Number(v); return Number.isFinite(n) ? Math.trunc(n) : d; };
+  const hex2 = (b) => (b & 0xff).toString(16).padStart(2, "0");
+  const hex = (a) => Array.from(a, hex2).join(" ");
+  const fmtV = (mv) => (mv / 1000).toFixed(3) + "V";
+
+  // ---------------- Proto ----------------
+  const P = { NC4: false };
+  P.frame = (payload) => {
+    const out = new Uint8Array(payload.length + 3);
+    let sum = 0;
+    for (const b of payload) sum = (sum + (b & 0xff)) & 0xff;
+    out[0] = 0x0f; out[1] = payload.length + 1;
+    out.set(payload.map((b) => b & 0xff), 2);
+    out[out.length - 1] = sum;
+    return out;
+  };
+  P.handshake = () => { const p = new Array(18).fill(0); p[0] = 0x57; p[1] = 1; return P.frame(p); };
+  P.statusRequest = () => P.frame([0x9a, 0]);
+  P.pos = (slot) => (P.NC4 ? 1 << slot : slot + 1);
+  P.ncStatusRequest = (slot) => P.frame([0x91, 1 << slot]);
+  P.ncSlotOf = (p) => (p[0] !== 0x91 || p.length < 15 ? -1 : ({ 1: 0, 2: 1, 4: 2, 8: 3 })[p[1]] ?? -1);
+  const be = (p, i) => (p[i] << 8) | p[i + 1];
+  const signed = (v) => (v & 0x8000 ? v - 0x10000 : v);
+  P.parseNc = (p) => {
+    const x = { currentMa: be(p, 2), voltageMv: signed(be(p, 4)), deltaVMv: be(p, 6), capacityMah: be(p, 8) };
+    if (p.length >= 19) Object.assign(x, { timeS: (p[11] << 16) | be(p, 12), irMohm: be(p, 14), status: p[16], mode: p[17], error: p[18] });
+    else Object.assign(x, { timeS: be(p, 10), irMohm: be(p, 12), status: p[14], mode: p.length > 15 ? p[15] : 0, error: p.length > 16 ? p[16] : 0 });
+    x.raw = hex(p.slice(1));
+    return x;
+  };
+  P.stop = (slot) => P.frame([0xfe, P.pos(slot)]);
+  const u16 = (a, i, v) => { a[i] = (v >> 8) & 0xff; a[i + 1] = v & 0xff; };
+  P.charge = (slot, c, ma) => {
+    const p = new Array(41).fill(0);
+    p[0] = 0x94; p[1] = P.pos(slot); p[2] = 0;
+    u16(p, 3, ma); u16(p, 5, 500); u16(p, 7, c.capacityMah); u16(p, 9, c.cutoffMv); u16(p, 11, 1000); u16(p, 13, 100); u16(p, 15, 100);
+    p[21] = 1; p[23] = c.deltaVMv; p[24] = clamp(Math.round(c.trickleMa / 10), 0, 25);
+    u16(p, 25, c.restartMv); p[27] = Math.min(60, c.tempC); u16(p, 28, c.timerMin); u16(p, 30, 100);
+    return P.frame(p);
+  };
+  P.program = (slot, c) => {
+    const p = new Array(41).fill(0);
+    const match = c.mode === 7;
+    p[0] = 0x94; p[1] = P.pos(slot); p[2] = match ? 3 : c.mode;
+    u16(p, 3, c.fastMa); u16(p, 5, c.dischargeMa); u16(p, 7, c.capacityMah); u16(p, 9, c.cutoffMv); u16(p, 11, c.dCutoffMv);
+    u16(p, 13, 0); u16(p, 15, c.dEndMa === 0 ? c.dischargeMa : c.dEndMa); u16(p, 17, c.chargeRestMin); u16(p, 19, c.dischargeRestMin);
+    p[21] = match ? 1 : c.cycleCount; p[22] = match ? 2 : c.cycleMode;
+    p[23] = c.mode === 2 ? 0 : c.deltaVMv; // break-in: capacity/timer only
+    p[24] = clamp(Math.round(c.trickleMa / 10), 0, 25);
+    u16(p, 25, 0); p[27] = Math.min(60, c.tempC); u16(p, 28, c.timerMin); u16(p, 30, c.dCapMah); p[32] = c.turboMode;
+    if (c.mode === 6) { p[33] = c.stage2Pct; u16(p, 34, c.stage2Ma); }
+    return P.frame(p);
+  };
+  P.sysQuery = () => P.frame([0x96, 4]);
+  P.parseSys = (p) => (p[0] !== 0x96 || p.length < 9 ? null : { beep: p[2], notifyBeep: p[3], endTone: p[4], lcd: p[5], warning: p[6], sleepMin: p[7], mode: p[8] });
+  P.sysSet = (x) => { const p = new Array(18).fill(0); p[0] = 0x95; p[2] = x.beep; p[3] = x.notifyBeep; p[4] = x.endTone; p[5] = x.lcd; p[6] = x.warning; p[7] = x.sleepMin; p[8] = x.mode; return P.frame(p); };
+  P.slotsIn = (p) => (p[0] !== 0x9a ? 0 : Math.min(8, Math.floor((p.length - 3) / 17)));
+  const emptySlot = () => ({ currentMa: 0, voltageMv: 0, deltaVMv: 0, capacityMah: 0, timeS: 0, irMohm: 0, status: 0, mode: 0, error: 0, raw: "" });
+  P.parseStatus = (p) => {
+    const n = P.slotsIn(p);
+    if (n < 1) return null;
+    const out = [];
+    for (let s = 0; s < 8; s++) {
+      if (s >= n) { out.push(emptySlot()); continue; }
+      const o = 3 + s * 17;
+      out.push({ currentMa: be(p, o), voltageMv: signed(be(p, o + 2)), deltaVMv: be(p, o + 4), capacityMah: be(p, o + 6),
+        timeS: (p[o + 9] << 16) | be(p, o + 10), irMohm: be(p, o + 12), status: p[o + 14], mode: p[o + 15], error: p[o + 16], raw: hex(p.slice(o, o + 17)) });
+    }
+    return out;
+  };
+  P.Reader = function () {
+    let buf = [];
+    this.push = (data) => {
+      const out = [];
+      for (const b of data) buf.push(b);
+      for (;;) {
+        const start = buf.indexOf(0x0f);
+        if (start < 0) { buf = []; return out; }
+        if (start > 0) buf = buf.slice(start);
+        if (buf.length < 2) return out;
+        const total = buf[1] + 2;
+        if (buf.length < total) return out;
+        const fr = buf.slice(0, total); buf = buf.slice(total);
+        const payload = fr.slice(2, total - 1);
+        let sum = 0; for (const b of payload) sum = (sum + b) & 0xff;
+        const boot = payload.length > 0 && (payload[0] === 0x61 || payload[0] === 0x62);
+        if ((sum === fr[total - 1] || boot) && payload.length > 0) out.push(Uint8Array.from(payload));
+      }
+    };
+  };
+  P.knownStatus = (s) => s === 0 || (s >= 2 && s <= 6);
+  P.errorName = (e, status) => ({ 1: "입력 전압 낮음", 2: "입력 전압 높음", 3: "연결 끊김", 9: "연결 끊김", 4: "용량 제한 도달", 5: "시간 제한 도달",
+    6: "내부 온도 높음", 7: "배터리 점검 실패", 8: "내부저항 높음", 10: "배터리 종류 오류", 11: "과부하", 12: "극성 반대", 13: "이미 완충" })[e]
+    || (e === 0 ? "상태 " + status : "코드 " + e);
+  const newCtl = () => ({ state: "off", note: "", presentCount: 0, topups: 0, lastStart: 0, holdStart: 0, restarts: [] });
+  function ctlStart(st, c, now, acts, why) {
+    st.restarts = st.restarts.filter((t) => now - t < 60000);
+    if (st.restarts.length >= c.maxRestartsPerMin) {
+      st.state = "done"; st.note = "1분 안에 재시작이 너무 많아 멈췄습니다"; acts.push({ ma: 0, why: st.note }); return;
+    }
+    st.restarts.push(now); st.lastStart = now;
+    acts.push({ ma: st.state === "holding" ? c.chargeMa : c.fastMa, why });
+  }
+  P.step = (st, s, c, now) => {
+    const acts = [];
+    const present = s.voltageMv >= c.presentMv, known = s.error === 0 && P.knownStatus(s.status), charging = s.status === 2;
+    st.presentCount = present ? st.presentCount + 1 : 0;
+    switch (st.state) {
+      case "charging":
+        if (now - st.lastStart < c.graceMs) break;
+        if (!present) { st.state = c.autoRestart ? "waiting" : "off"; st.note = "배터리 빠짐"; }
+        else if (!known) { st.note = "오류: " + P.errorName(s.error, s.status); if (c.autoRestart) ctlStart(st, c, now, acts, "오류 후 재시작"); }
+        else if (s.status === 5 || (!charging && s.voltageMv >= c.cutoffMv - 20)) {
+          const why = s.voltageMv < c.cutoffMv - 30 ? "충전기가 " + (s.voltageMv / 1000).toFixed(2) + "V에서 먼저 끝냄(-ΔV·용량·타이머)" : "";
+          if (c.hold) { st.state = "holding"; if (st.holdStart === 0) st.holdStart = now; st.note = why || "유지 중"; }
+          else { st.state = "done"; st.note = why || "충전 완료"; }
+        } else if (!charging) { st.note = "멈춤 (상태 " + s.status + ")"; if (c.autoRestart) ctlStart(st, c, now, acts, "멈춤 후 재시작"); }
+        break;
+      case "waiting":
+        if (st.presentCount >= 3) { st.holdStart = 0; st.topups = 0; st.state = "charging"; st.note = "배터리 다시 꽂힘"; ctlStart(st, c, now, acts, "배터리 재장착"); }
+        break;
+      case "holding":
+        if (!present) { st.state = c.autoRestart ? "waiting" : "off"; st.note = "배터리 빠짐"; break; }
+        if (now - st.holdStart > c.holdLimitMin * 60000) { st.state = "done"; st.note = "유지 시간 끝"; acts.push({ ma: 0, why: "유지 시간 끝" }); break; }
+        if (charging) { st.note = "보충 중 (" + st.topups + "회)"; break; }
+        if (s.voltageMv < c.restartMv && now - st.lastStart > c.graceMs) {
+          if (st.topups >= c.maxTopups) { st.state = "done"; st.note = "보충 횟수 한도"; acts.push({ ma: 0, why: "보충 횟수 한도" }); break; }
+          st.topups++; st.note = "보충 " + st.topups + "회";
+          ctlStart(st, c, now, acts, "전압 떨어짐");
+        }
+        break;
+    }
+    return acts;
+  };
+
+  // ---------------- Config ----------------
+  const DEF = { fastMa: 1000, chargeMa: 300, cutoffMv: 1700, restartMv: 1600, holdLimitMin: 30, maxTopups: 15, tempC: 40, timerMin: 150,
+    capacityMah: 2000, deltaVMv: 3, trickleMa: 0, presentMv: 800, graceMs: 5000, maxRestartsPerMin: 4, pollMs: 1000, autoRestart: true, hold: false,
+    mode: 0, dischargeMa: 500, dCutoffMv: 900, dEndMa: 0, chargeRestMin: 10, dischargeRestMin: 10, cycleCount: 1, cycleMode: 0, turboMode: 0,
+    dCapMah: 300, stage2Pct: 50, stage2Ma: 1000, easyMa: 1000, easyMv: 1700, easyDvMv: 3, easyCapMah: 2000, easyTimerMin: 150 };
+  const RANGE = { fastMa: [50, 3000], chargeMa: [50, 3000], cutoffMv: [1400, 1700], restartMv: [1300, 1690], holdLimitMin: [1, 600], maxTopups: [1, 200],
+    tempC: [30, 60], timerMin: [10, 600], capacityMah: [100, 9999], deltaVMv: [0, 20], trickleMa: [0, 250], presentMv: [100, 1500], graceMs: [1000, 30000],
+    maxRestartsPerMin: [1, 20], pollMs: [500, 10000], mode: [0, 7], dischargeMa: [100, 2500], dCutoffMv: [800, 1200], dEndMa: [0, 1000],
+    chargeRestMin: [0, 60], dischargeRestMin: [0, 60], cycleCount: [1, 99], cycleMode: [0, 3], turboMode: [0, 1], dCapMah: [10, 9999],
+    stage2Pct: [10, 90], stage2Ma: [100, 3000], easyMa: [200, 3000], easyMv: [1250, 1800], easyDvMv: [1, 20], easyCapMah: [100, 9999], easyTimerMin: [10, 600] };
+  const Cfg = {};
+  Cfg.fromJson = (s) => {
+    const c = Object.assign({}, DEF, { perMode: {}, slotMode: Array(8).fill(-1), cells: Array(8).fill("") });
+    let o = null;
+    try { o = typeof s === "string" ? JSON.parse(s) : s; } catch (e) { o = null; }
+    if (!o || typeof o !== "object") return c;
+    for (const k in RANGE) {
+      let v = int(o[k], c[k]);
+      if (k === "stage2Pct") v = Math.trunc(v / 10) * 10;
+      if (k === "easyMa") v = Math.trunc(v / 100) * 100;
+      c[k] = clamp(v, RANGE[k][0], RANGE[k][1]);
+    }
+    if (typeof o.autoRestart === "boolean") c.autoRestart = o.autoRestart;
+    if (typeof o.hold === "boolean") c.hold = o.hold;
+    if (o.perMode && typeof o.perMode === "object") c.perMode = o.perMode;
+    if (Array.isArray(o.slotMode)) for (let i = 0; i < 8 && i < o.slotMode.length; i++) c.slotMode[i] = clamp(int(o.slotMode[i], -1), -1, 7);
+    if (Array.isArray(o.cells)) for (let i = 0; i < 8 && i < o.cells.length; i++) c.cells[i] = String(o.cells[i] ?? "").trim().slice(0, 12);
+    return c;
+  };
+  Cfg.toJson = (c) => { const o = {}; for (const k in DEF) o[k] = c[k]; o.perMode = c.perMode; o.slotMode = c.slotMode.slice(); o.cells = c.cells.slice(); return o; };
+  Cfg.forMode = (c, m) => {
+    if (m < 0 || m === c.mode) return c;
+    const o = Cfg.toJson(c), v = c.perMode && c.perMode[String(m)];
+    if (v && typeof v === "object") Object.assign(o, v);
+    o.mode = m;
+    return Cfg.fromJson(o);
+  };
+
+  // ---------------- LoadTest ----------------
+  const GRACE_MS = 8000;
+  function LoadTest(set) {
+    this.set = set; this.phase = "off"; this.note = ""; this.phaseStart = 0; this.loadT0 = 0; this.belowN = 0; this.result = null; this.samples = [];
+  }
+  LoadTest.prototype.active = function () { return ["charge", "rest", "drain", "load"].includes(this.phase); };
+  LoadTest.prototype.go = function (p, n, now, cmd) { this.phase = p; this.note = n; this.phaseStart = now; this.belowN = 0; return cmd; };
+  LoadTest.prototype.fail = function (why) { this.phase = "fail"; this.note = why; return "STOP"; };
+  LoadTest.prototype.start = function (now) {
+    this.result = null; this.samples = []; this.loadT0 = 0; this.belowN = 0;
+    if (this.set.chargeFirst) return this.go("charge", "완충 중", now, "CHARGE");
+    return this.go("drain", fmtV(this.set.levelMv) + "까지 방전", now, "DRAIN");
+  };
+  LoadTest.prototype.cancel = function (why) { if (this.active()) { this.phase = "off"; this.note = why; } };
+  LoadTest.prototype.loadSec = function (now) { return this.phase === "load" && this.loadT0 > 0 ? Math.min(this.set.loadS, Math.floor((now - this.loadT0) / 1000)) : 0; };
+  LoadTest.prototype.step = function (s, now) {
+    if (!this.active()) return "NONE";
+    const set = this.set, el = now - this.phaseStart, settled = el >= GRACE_MS;
+    if (settled && s.voltageMv < 800) return this.fail("배터리 빠짐");
+    if (settled && s.error !== 0) {
+      if (this.phase === "charge" && s.error === 13) return this.go("rest", "이미 완충 · 식히는 중", now, "STOP");
+      return this.fail("오류: " + P.errorName(s.error, s.status));
+    }
+    switch (this.phase) {
+      case "charge":
+        if (settled && s.status === 5) return this.go("rest", "완충 · 식히는 중", now, "STOP");
+        if (el > (set.chargeTimerMin + 10) * 60000) return this.fail("충전 시간이 너무 길어요");
+        if (el > 30000 && s.status !== 2 && s.status !== 5 && s.status !== 4) return this.fail("충전이 시작되지 않았어요 (상태 " + s.status + ")");
+        return "NONE";
+      case "rest": {
+        const left = set.restMin * 60000 - el;
+        if (left <= 0) return this.go("drain", fmtV(set.levelMv) + "까지 방전", now, "DRAIN");
+        this.note = "식히는 중 " + Math.floor((left + 59999) / 60000) + "분 남음";
+        return "NONE";
+      }
+      case "drain":
+        if (!settled) return "NONE";
+        if (s.status === 3) {
+          this.note = fmtV(set.levelMv) + "까지 방전 · 지금 " + fmtV(s.voltageMv);
+          this.belowN = s.voltageMv <= set.levelMv ? this.belowN + 1 : 0;
+          if (this.belowN >= 2) return this.go("load", "부하 거는 중", now, "LOAD");
+          if (el > 240 * 60000) return this.fail("방전이 너무 오래 걸려요");
+          return "NONE";
+        }
+        if (s.status === 6) return this.fail(fmtV(set.levelMv) + " 전에 방전이 끝났어요");
+        if (el > 30000) return this.fail("방전이 시작되지 않았어요 (상태 " + s.status + ")");
+        return "NONE";
+      case "load": {
+        if (this.loadT0 === 0) {
+          const full = s.status === 3 && Math.abs(s.currentMa) >= (set.loadMa * 9) / 10;
+          if (full || (s.status === 3 && el > 12000)) { this.loadT0 = now; this.samples = []; }
+          else if (el > 30000) return this.fail("부하가 걸리지 않았어요 (상태 " + s.status + ")");
+          else return "NONE";
+        }
+        if (s.status !== 3) return this.fail(s.status === 6 ? "부하 중 방전 종료 전압에 닿았어요" : "부하가 중간에 멈췄어요");
+        this.samples.push([now - this.loadT0, s.voltageMv, Math.abs(s.currentMa)]);
+        this.note = "부하 " + this.loadSec(now) + "/" + set.loadS + "초 · " + fmtV(s.voltageMv);
+        if (now - this.loadT0 >= set.loadS * 1000) {
+          this.result = LoadTest.compute(this.samples, set.midS * 1000);
+          if (!this.result) return this.fail("측정값이 모자라요");
+          this.phase = "done"; this.note = "끝 · " + fmtV(this.result.midMv) + " · " + (this.result.mw / 1000).toFixed(3) + "W";
+          return "STOP";
+        }
+        return "NONE";
+      }
+    }
+    return "NONE";
+  };
+  LoadTest.compute = (a, midMs) => {
+    if (a.length < 3) return null;
+    let v = 0, i = 0, min = Infinity;
+    for (const x of a) { v += x[1]; i += x[2]; min = Math.min(min, x[1]); }
+    const n = a.length;
+    const o = { n, avgMv: Math.round(v / n), avgMa: Math.round(i / n), mw: Math.round(((v / n) * (i / n)) / 1000), minMv: min,
+      endMv: a[n - 1][1], spanMs: a[n - 1][0], midMv: a[0][1], samples: a.map((x) => x.slice()) };
+    for (let k = 0; k < n; k++) {
+      const x = a[k];
+      if (x[0] >= midMs) {
+        if (k === 0) { o.midMv = x[1]; break; }
+        const p = a[k - 1], f = x[0] === p[0] ? 0 : (midMs - p[0]) / (x[0] - p[0]);
+        o.midMv = Math.round(p[1] + (x[1] - p[1]) * f);
+        break;
+      }
+      o.midMv = x[1];
+    }
+    return o;
+  };
+  LoadTest.prototype.program = function (cmd) {
+    const x = Cfg.fromJson({});
+    x.tempC = 45;
+    if (cmd === "CHARGE") Object.assign(x, { mode: 0, fastMa: this.set.chargeMa, cutoffMv: this.set.cutoffMv, deltaVMv: this.set.deltaVMv, capacityMah: 2600, timerMin: this.set.chargeTimerMin, trickleMa: 0 });
+    else Object.assign(x, { mode: 1, dischargeMa: cmd === "LOAD" ? this.set.loadMa : this.set.drainMa, dCutoffMv: 900, dEndMa: 0, timerMin: cmd === "LOAD" ? 5 : 250 });
+    return x;
+  };
+
+  // ---------------- service ----------------
+  const MODE_KO = ["충전", "방전", "브레이크인", "사이클", "맥스부스트", "터보", "3단 충전", "매칭"];
+  const S = {
+    cfg: Cfg.fromJson(get("cfg", null)),
+    device: null, ch: null, ready: false, wantConnected: false, connecting: false, reconnectTry: 0,
+    deviceName: "", model: "", fwVersion: "", hwVersion: "", slotCount: 0, sys: null,
+    reader: new P.Reader(), writeQ: [], writing: false,
+    ctl: Array.from({ length: 8 }, newCtl), last: Array(8).fill(null), runMode: Array(8).fill(-1),
+    ncSlots: Array.from({ length: 8 }, emptySlot), ncGot: false,
+    curve: Array.from({ length: 8 }, () => []), curvePagesGot: Array(8).fill(0), curveDone: Array(8).fill(false),
+    hist: Array.from({ length: 8 }, () => []), lastSample: Array(8).fill(0), lastEnergyT: Array(8).fill(0), energyMwh: Array(8).fill(0), sessionStart: Array(8).fill(0),
+    mCap: Array(8).fill(0), mIr: Array(8).fill(0), mN: Array(8).fill(0), emptyN: Array(8).fill(0), mVSum: Array(8).fill(0), mT: Array(8).fill(0), mInt: Array(8).fill(0),
+    load: Array(8).fill(null), loadRound: Array(8).fill(""),
+    logLines: [], timers: {},
+  };
+  const now = () => Date.now();
+  function log(s) {
+    const d = new Date(), p = (n) => String(n).padStart(2, "0");
+    S.logLines.push(`${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} ${s}`);
+    if (S.logLines.length > 1500) S.logLines.splice(0, S.logLines.length - 1500);
+  }
+  const later = (name, ms, fn) => { clearTimeout(S.timers[name]); S.timers[name] = setTimeout(fn, ms); };
+  const cancel = (name) => clearTimeout(S.timers[name]);
+  const saveCfg = () => put("cfg", JSON.stringify(Cfg.toJson(S.cfg)));
+  const jsonArr = (k) => { try { const a = JSON.parse(get(k, "[]")); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+
+  // ---- screen wake lock: the page must stay open and in front while the app manages charging ----
+  let wakeLock = null;
+  async function keepAwake() {
+    try { if (navigator.wakeLock && !wakeLock && document.visibilityState === "visible") { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => { wakeLock = null; }); } } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.ready) keepAwake(); });
+
+  // ---- connect ----
+  const FILTERS = [{ namePrefix: "#Charger" }, { namePrefix: "NC3000" }, { namePrefix: "Nc3000" }, { namePrefix: "SkyRC" }, { namePrefix: "SKYRC" }, { services: [SVC] }];
+  async function pick(all) {
+    if (!navigator.bluetooth) { log("이 브라우저는 블루투스를 지원하지 않아요"); return false; }
+    let d;
+    try {
+      d = await navigator.bluetooth.requestDevice(all ? { acceptAllDevices: true, optionalServices: [SVC] } : { filters: FILTERS, optionalServices: [SVC] });
+    } catch (e) { log("충전기 선택 취소: " + (e && e.message || e)); return false; }
+    useDevice(d);
+    return true;
+  }
+  function useDevice(d) {
+    if (S.device && S.device !== d) dropLink(true);
+    S.device = d;
+    put("devId", d.id || ""); put("devName", d.name || "");
+    if (!d._octa) { d._octa = true; d.addEventListener("gattserverdisconnected", () => { if (S.device === d) onDisconnected(); }); }
+    for (let i = 0; i < 8; i++) { S.ctl[i].state = "off"; S.ctl[i].note = ""; S.runMode[i] = -1; S.last[i] = null; }
+    S.wantConnected = true; S.reconnectTry = 0;
+    log("충전기 고름: " + (d.name || d.id));
+    openGatt();
+  }
+  async function openGatt() {
+    const d = S.device;
+    if (!d || S.connecting) return;
+    S.connecting = true; S.ready = false; S.slotCount = 0; P.NC4 = false;
+    S.deviceName = d.name || "충전기";
+    later("connTimeout", 20000, () => { if (!S.ready) { log("연결 시간 초과"); dropLink(); scheduleReconnect(); } });
+    try {
+      log("연결 중: " + S.deviceName);
+      const server = await d.gatt.connect();
+      if (S.device !== d) return;
+      const svc = await server.getPrimaryService(SVC);
+      const ch = await svc.getCharacteristic(CHR);
+      ch.addEventListener("characteristicvaluechanged", (e) => { if (S.ch === ch) onData(new Uint8Array(e.target.value.buffer, e.target.value.byteOffset, e.target.value.byteLength)); });
+      await ch.startNotifications();
+      if (S.device !== d) return;
+      S.ch = ch;
+      onReady();
+    } catch (e) {
+      log("연결 실패: " + (e && e.message || e));
+      dropLink(); scheduleReconnect();
+    } finally { S.connecting = false; }
+  }
+  function dropLink(user) {
+    S.ready = false; S.ch = null; S.writeQ = []; S.writing = false;
+    cancel("poll"); cancel("connTimeout");
+    if (user) cancel("reconnect");
+    try { if (S.device && S.device.gatt.connected) S.device.gatt.disconnect(); } catch (e) {}
+  }
+  function onDisconnected() {
+    if (!S.ready && !S.ch) return;
+    log("연결 끊김, 다시 연결합니다");
+    dropLink(); scheduleReconnect();
+  }
+  function scheduleReconnect() {
+    if (!S.wantConnected || !S.device) return;
+    const delay = Math.min(30000, 2000 * ++S.reconnectTry);
+    later("reconnect", delay, () => { if (S.wantConnected && !S.ready && !S.connecting) openGatt(); });
+  }
+  function onReady() {
+    if (S.ready) return;
+    S.ready = true; S.reconnectTry = 0;
+    cancel("connTimeout");
+    log("준비 완료: " + S.deviceName);
+    keepAwake();
+    setTimeout(() => { send(P.handshake(), "인사(0x57)"); send(P.sysQuery(), "충전기 설정 읽기"); later("poll", 500, poll); }, 500);
+  }
+  // Earlier choice: browsers that remember permitted devices (Chrome) reconnect without the chooser.
+  async function autoConnect() {
+    try {
+      if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return;
+      const id = get("devId", "");
+      const list = await navigator.bluetooth.getDevices();
+      const d = list.find((x) => x.id === id) || (list.length === 1 ? list[0] : null);
+      if (d && !S.device) { log("지난번 충전기에 다시 연결"); useDevice(d); }
+    } catch (e) {}
+  }
+
+  // ---- writes ----
+  function send(f, label) {
+    if (label) log("보냄 " + label + ": " + hex(f));
+    S.writeQ.push(f);
+    if (!S.writing) pump();
+  }
+  async function pump() {
+    const f = S.writeQ.shift();
+    S.writing = !!f;
+    if (!f) return;
+    const ch = S.ch;
+    if (!ch) { S.writing = false; S.writeQ = []; return; }
+    try {
+      if (ch.properties && ch.properties.writeWithoutResponse && ch.writeValueWithoutResponse) await ch.writeValueWithoutResponse(f);
+      else if (ch.writeValueWithResponse) await ch.writeValueWithResponse(f);
+      else await ch.writeValue(f);
+    } catch (e) { log("쓰기 실패: " + hex(f) + " (" + (e && e.message || e) + ")"); }
+    setTimeout(pump, 30);
+  }
+  function poll() {
+    if (!S.ready) return;
+    if (S.writeQ.length === 0 && !S.writing) {
+      if (P.NC4) {
+        if (S.ncGot) { S.ncGot = false; onStatus(S.ncSlots.slice()); }
+        for (let k = 0; k < 4; k++) send(P.ncStatusRequest(k), null);
+      } else send(P.statusRequest(), null);
+    }
+    const loadRunning = S.load.some((t) => t && t.phase === "load");
+    later("poll", loadRunning && !P.NC4 ? Math.min(S.cfg.pollMs, 500) : S.cfg.pollMs, poll);
+  }
+
+  // ---- incoming ----
+  function onData(v) {
+    for (const p of S.reader.push(v)) {
+      const c = p[0];
+      if (c === 0x91) { const k = P.ncSlotOf(p); if (k >= 0) { S.ncSlots[k] = P.parseNc(p); S.ncGot = true; } else log("받음 91: " + hex(p)); }
+      else if (c === 0x9a) {
+        const n = P.slotsIn(p);
+        if (n !== S.slotCount && n > 0) { S.slotCount = n; log("슬롯 수: " + n + (n === 8 ? " (Octa)" : " (NC3000 4칸)")); }
+        onStatus(P.parseStatus(p));
+      } else if (c === 0x98) onCurve(p);
+      else if (c === 0x57 && p.length >= 16) {
+        S.model = String.fromCharCode(...p.slice(2, 8));
+        S.fwVersion = p[13] + "." + String(p[14]).padStart(2, "0");
+        S.hwVersion = String(p[15] & 0x0f);
+        log("기기 정보: 모델 " + S.model + ", 펌웨어 " + S.fwVersion + ", 하드웨어 " + S.hwVersion);
+        const nc4 = S.model === "100209";
+        if (nc4 !== P.NC4 || (nc4 && S.slotCount !== 4)) { P.NC4 = nc4; if (nc4) { S.slotCount = 4; log("NC3000 (4칸)으로 동작해요"); } }
+      } else if (c === 0x96) { log("받음 설정: " + hex(p)); const x = P.parseSys(p); if (x) S.sys = x; }
+      else log("받음 " + hex2(c) + ": " + hex(p));
+    }
+  }
+  function onCurve(p) {
+    if (p.length < 5) return;
+    const i = p[1] - 1, pages = p[2], page = p[3];
+    if (i < 0 || i > 7) return;
+    if (page !== S.curvePagesGot[i] + 1) { log(i + 1 + "번 곡선 페이지 순서 어긋남"); return; }
+    S.curvePagesGot[i] = page;
+    for (let k = 5; k + 1 < p.length; k += 2) S.curve[i].push(p[k] | (p[k + 1] << 8));
+    if (page >= pages) { S.curveDone[i] = true; log(i + 1 + "번 곡선 " + S.curve[i].length + "점 받음"); }
+  }
+  const slotCfg = (i) => Cfg.forMode(S.cfg, S.runMode[i] >= 0 ? S.runMode[i] : S.cfg.mode);
+  function onStatus(slots) {
+    if (!slots) return;
+    const t = now();
+    for (let i = 0; i < 8; i++) {
+      const s = slots[i], prev = S.last[i];
+      S.last[i] = s;
+      if (prev && (prev.status !== s.status || prev.error !== s.error))
+        log(`${i + 1}번 상태 ${prev.status}/${prev.error} → ${s.status}/${s.error} (${s.voltageMv}mV, ${s.capacityMah}mAh, ${Math.floor(s.timeS / 60)}분)`);
+      if (prev && s.error === 5 && prev.error !== 5 && S.ctl[i].state === "program") {
+        S.ctl[i].note = "시간 제한으로 멈춤 (" + Math.floor(s.timeS / 60) + "분)"; log(i + 1 + "번 " + S.ctl[i].note + ": 안전 타이머를 늘리세요");
+      }
+      S.emptyN[i] = s.voltageMv < 100 ? S.emptyN[i] + 1 : 0;
+      if (S.emptyN[i] === 5 && S.cfg.cells[i]) { log(`${i + 1}번 전지 빠짐: 이름 ${S.cfg.cells[i]} 비움`); setCell(i, ""); }
+      record(i, s, t);
+      measure(i, s, prev, t);
+      if (S.load[i] && S.load[i].active()) { loadStep(i, s, t); continue; }
+      for (const a of P.step(S.ctl[i], s, slotCfg(i), t)) {
+        if (a.ma > 0) { log(i + 1 + "번 " + a.why); restartSlot(i, a.ma); }
+        else send(P.stop(i), `${i + 1}번 정지 (${a.why})`);
+      }
+    }
+  }
+  function record(i, s, t) {
+    if (S.lastEnergyT[i] > 0 && (s.status === 2 || s.status === 3)) {
+      const hours = (t - S.lastEnergyT[i]) / 3600000;
+      if (hours < 0.01) S.energyMwh[i] += (s.voltageMv / 1000) * s.currentMa * hours;
+    }
+    S.lastEnergyT[i] = t;
+    if (t - S.lastSample[i] >= 5000) {
+      S.lastSample[i] = t;
+      if (S.sessionStart[i] === 0) S.sessionStart[i] = t;
+      S.hist[i].push([Math.floor((t - S.sessionStart[i]) / 1000), s.voltageMv, s.currentMa, s.irMohm]);
+      if (S.hist[i].length > 4000) S.hist[i].shift();
+    }
+  }
+  function clearHistory(i) { S.hist[i] = []; S.energyMwh[i] = 0; S.sessionStart[i] = 0; S.lastSample[i] = 0; }
+
+  // ---- battery matching: one record per finished discharge ----
+  function setCell(i, name) {
+    if (i < 0 || i > 7) return;
+    S.cfg.cells[i] = String(name ?? "").trim().slice(0, 12);
+    saveCfg();
+  }
+  function measure(i, s, prev, t) {
+    const rm = S.runMode[i];
+    if (s.irMohm > 0 && s.irMohm < 1000) S.mIr[i] = s.irMohm;
+    const was = !!prev && prev.status === 3;
+    if (s.status === 3) {
+      if (!was) { S.mCap[i] = 0; S.mVSum[i] = 0; S.mN[i] = 0; S.mInt[i] = 0; S.mT[i] = t; }
+      if (t - S.mT[i] < 10000) S.mInt[i] += (Math.abs(s.currentMa) * (t - S.mT[i])) / 3600000;
+      S.mT[i] = t;
+      S.mCap[i] = Math.max(S.mCap[i], s.capacityMah); S.mVSum[i] += s.voltageMv; S.mN[i]++;
+      return;
+    }
+    if (!was) return;
+    const app = Math.round(S.mInt[i]);
+    S.mInt[i] = 0;
+    if (S.mCap[i] < 50 && app >= 50) { log(`${i + 1}번 충전기 용량이 없어 앱 계산 ${app}mAh 사용`); S.mCap[i] = app; }
+    if (S.mCap[i] < 50 || S.mN[i] === 0 || !(rm === 1 || rm === 3 || rm === 7)) return;
+    if (s.status === 0 && S.ctl[i].state === "off") { S.mCap[i] = 0; return; }
+    const name = S.cfg.cells[i] || "슬롯" + (i + 1), mv = Math.trunc(S.mVSum[i] / S.mN[i]);
+    const a = jsonArr("cellRecs");
+    a.push({ cell: name, mah: S.mCap[i], mv, ir: S.mIr[i], app, ma: slotCfg(i).dischargeMa, mode: rm, slot: i + 1, t });
+    while (a.length > 600) a.shift();
+    put("cellRecs", JSON.stringify(a));
+    log(`${i + 1}번 측정 저장: ${name} ${S.mCap[i]}mAh (앱 계산 ${app}), 평균 ${mv}mV, IR ${S.mIr[i]}mΩ`);
+    S.mCap[i] = 0;
+  }
+  function importCells(json) {
+    let inp;
+    try { inp = JSON.parse(json); } catch (e) { return -1; }
+    if (!Array.isArray(inp)) return -1;
+    const a = jsonArr("cellRecs"), have = new Set(a.map((r) => r && r.cell + "@" + r.t));
+    let n = 0;
+    for (const r of inp) {
+      if (!r || !r.cell || !(r.mah > 0) || have.has(r.cell + "@" + r.t)) continue;
+      have.add(r.cell + "@" + r.t); a.push(r); n++;
+    }
+    while (a.length > 600) a.shift();
+    put("cellRecs", JSON.stringify(a));
+    log("매칭 기록 " + n + "개 불러옴");
+    return n;
+  }
+
+  // ---- load test grading ----
+  function loadSettings() {
+    const x = { chargeFirst: true, chargeMa: 1000, cutoffMv: 1700, deltaVMv: 3, chargeTimerMin: 180, restMin: 10, drainMa: 1000, levelMv: 1350, loadMa: 2500, loadS: 30, midS: 15 };
+    let o = {};
+    try { o = JSON.parse(get("loadCfg", "{}")) || {}; } catch (e) {}
+    x.chargeFirst = typeof o.chargeFirst === "boolean" ? o.chargeFirst : true;
+    x.chargeMa = clamp(int(o.chargeMa, x.chargeMa), 200, 3000);
+    x.restMin = clamp(int(o.restMin, x.restMin), 0, 60);
+    x.drainMa = clamp(int(o.drainMa, x.drainMa), 200, 2500);
+    x.levelMv = clamp(int(o.levelMv, x.levelMv), 1000, 1450);
+    x.loadMa = clamp(int(o.loadMa, x.loadMa), 200, 2500);
+    x.loadS = clamp(int(o.loadS, x.loadS), 5, 120);
+    x.midS = clamp(int(o.midS, x.midS), 1, x.loadS);
+    return x;
+  }
+  function startLoad(i) {
+    if (!S.ready) { log("연결되지 않아 시작할 수 없습니다"); return; }
+    if (!S.last[i] || S.last[i].voltageMv < 800) { log(i + 1 + "번 전지가 없어 부하 등급을 시작하지 않아요"); return; }
+    if (S.load[i] && S.load[i].active()) return;
+    const t = new LoadTest(loadSettings());
+    S.load[i] = t;
+    Object.assign(S.ctl[i], { state: "load", note: "부하 등급", lastStart: now() });
+    S.runMode[i] = -1; clearHistory(i); S.mIr[i] = 0;
+    try { S.loadRound[i] = String(JSON.parse(get("loadCfg", "{}")).round || ""); } catch (e) { S.loadRound[i] = ""; }
+    const s = t.set;
+    log(`${i + 1}번 부하 등급 시작 (${s.chargeFirst ? "완충 → " + s.restMin + "분 → " : ""}${s.levelMv}mV까지 ${s.drainMa}mA → ${s.loadMa}mA ${s.loadS}초)`);
+    loadSend(i, t.start(now()));
+  }
+  function loadStep(i, s, t) {
+    const lt = S.load[i], before = lt.phase;
+    const c = lt.step(s, t);
+    if (before !== lt.phase) log(i + 1 + "번 부하 등급: " + lt.note);
+    loadSend(i, c);
+    if (!lt.active()) S.ctl[i].state = "off";
+    if (lt.phase === "done" && lt.result && !lt.saved) { lt.saved = true; saveLoad(i, lt); }
+  }
+  function loadSend(i, c) {
+    if (c === "NONE") return;
+    send(P.stop(i), null);
+    if (c === "STOP") return;
+    const pc = S.load[i].program(c);
+    const what = c === "CHARGE" ? "완충" : c === "DRAIN" ? "맞춤 방전 " + pc.dischargeMa + "mA" : "부하 " + pc.dischargeMa + "mA";
+    setTimeout(() => send(P.program(i, pc), `${i + 1}번 부하 등급 ${what}`), 400);
+  }
+  const modelName = () => (S.slotCount === 8 ? "Octa" : S.slotCount === 4 ? "NC3000" : S.slotCount > 0 ? S.slotCount + "칸" : "");
+  function saveLoad(i, t) {
+    const r = t.result, name = S.cfg.cells[i] || "슬롯" + (i + 1);
+    const a = jsonArr("loadRecs");
+    a.push({ cell: name, round: S.loadRound[i] || "", mid: r.midMv, mw: r.mw, avgMv: r.avgMv, avgMa: r.avgMa, minMv: r.minMv, endMv: r.endMv, n: r.n, ir: S.mIr[i],
+      loadMa: t.set.loadMa, levelMv: t.set.levelMv, loadS: t.set.loadS, midS: t.set.midS, slot: i + 1, model: modelName(), t: now(), s: r.samples });
+    while (a.length > 400) a.shift();
+    put("loadRecs", JSON.stringify(a));
+    log(`${i + 1}번 부하 등급 저장: ${name} ${r.midMv}mV, ${r.mw}mW (평균 ${r.avgMv}mV × ${r.avgMa}mA, ${r.n}점)`);
+  }
+
+  // ---- commands ----
+  function restartSlot(i, ma) {
+    send(P.stop(i), i + 1 + "번 정지(오류 해제)");
+    setTimeout(() => send(P.charge(i, slotCfg(i), ma), `${i + 1}번 충전 시작 ${ma}mA`), 400);
+  }
+  function startSlot(i) {
+    if (!S.ready) { log("연결되지 않아 시작할 수 없습니다"); return; }
+    const c = S.ctl[i], t0 = now();
+    if (c.state !== "off" && t0 - c.lastStart < 10000) { log(i + 1 + "번 이미 시작 중이라 다시 보내지 않습니다"); return; }
+    S.load[i] = null;
+    Object.assign(c, { state: "charging", note: "시작", lastStart: t0, holdStart: 0, topups: 0, restarts: [] });
+    clearHistory(i); S.mIr[i] = 0; S.mCap[i] = 0;
+    S.runMode[i] = S.cfg.slotMode[i] >= 0 ? S.cfg.slotMode[i] : S.cfg.mode;
+    const sc = slotCfg(i);
+    if (sc.mode !== 0) {
+      c.state = "program"; c.note = MODE_KO[sc.mode];
+      send(P.stop(i), i + 1 + "번 정지");
+      setTimeout(() => send(P.program(i, sc), `${i + 1}번 ${MODE_KO[sc.mode]} 시작`), 400);
+      return;
+    }
+    restartSlot(i, sc.fastMa);
+  }
+  function stopSlot(i) {
+    if (S.load[i] && S.load[i].active()) { S.load[i].cancel("멈춤"); log(i + 1 + "번 부하 등급 멈춤"); }
+    S.ctl[i].state = "off"; S.ctl[i].note = "";
+    if (S.ready) send(P.stop(i), i + 1 + "번 정지");
+  }
+  function setSystem(mode, sleepMin, lcd) {
+    if (!S.ready || !S.sys) { log("설정을 먼저 읽어야 저장할 수 있습니다"); return; }
+    const x = Object.assign({}, S.sys, { lcd: clamp(lcd, 1, 3), mode, sleepMin });
+    send(P.sysSet(x), "충전기 설정 저장");
+    setTimeout(() => { if (S.ready) send(P.sysQuery(), "충전기 설정 읽기"); }, 800);
+  }
+
+  function stateJson() {
+    const t = now();
+    const slots = [];
+    for (let i = 0; i < 8; i++) {
+      const s = S.last[i], x = {};
+      if (s) Object.assign(x, { currentMa: s.currentMa, voltageMv: s.voltageMv, capacityMah: s.capacityMah, timeS: s.timeS, irMohm: s.irMohm, status: s.status,
+        mode: s.mode, error: s.error, raw: s.raw, deltaVMv: s.deltaVMv, energyMwh: Math.round(S.energyMwh[i] * 10) / 10, errorName: s.error ? P.errorName(s.error, s.status) : "" });
+      const lt = S.load[i];
+      if (lt && lt.phase !== "off") x.load = { phase: lt.phase, note: lt.note, sec: lt.loadSec(t), of: lt.set.loadS };
+      Object.assign(x, { ctlState: S.ctl[i].state, ctlNote: S.ctl[i].note, runMode: S.runMode[i],
+        pending: S.ctl[i].state !== "off" && (!s || s.status === 0) && t - S.ctl[i].lastStart < 15000 });
+      slots.push(x);
+    }
+    const o = { running: true, bt: !!navigator.bluetooth, web: true, hasDevice: !!S.device, connecting: S.connecting, ready: S.ready, device: S.deviceName,
+      fwVer: S.fwVersion, hw: S.hwVersion, model: S.model, slotCount: S.slotCount, modelName: modelName(), chargers: [], surveying: false, scanning: false,
+      cfg: Cfg.toJson(S.cfg), code: "", licensed: false, admin: false, adminApp: false, revoked: false, slots,
+      fw: { phase: "idle", cur: 0, pkt: 0, size: 16, msg: "", what: "" } };
+    if (S.sys) o.sys = { mode: S.sys.mode, sleepMin: S.sys.sleepMin, lcd: S.sys.lcd };
+    return JSON.stringify(o);
+  }
+
+  function copyText(text) {
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      try { document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+    };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(fallback); else fallback(); } catch (e) { fallback(); }
+  }
+
+  // The same calls ui.html makes to the Android app.
+  window.Octa = {
+    state: stateJson,
+    history: (i) => JSON.stringify({ t: S.hist[i].map((x) => x[0]), mv: S.hist[i].map((x) => x[1]), ma: S.hist[i].map((x) => x[2]), ir: S.hist[i].map((x) => x[3]), energyMwh: Math.round(S.energyMwh[i] * 10) / 10 }),
+    requestCurve: (i) => { if (!S.ready || P.NC4) return; S.curve[i] = []; S.curvePagesGot[i] = 0; S.curveDone[i] = false; send(P.frame([0x98, i + 1]), i + 1 + "번 충전기 기록 곡선 요청"); },
+    curve: (i) => JSON.stringify({ done: S.curveDone[i], mv: S.curve[i], timeS: S.last[i] ? S.last[i].timeS : 0 }),
+    log: () => S.logLines.slice(-300).join("\n") + "\n",
+    connect: () => { if (S.device) { S.wantConnected = true; S.reconnectTry = 0; if (!S.ready && !S.connecting) openGatt(); } else pick(false); },
+    pick: (all) => pick(!!all),
+    cellRecs: () => JSON.stringify(jsonArr("cellRecs")),
+    setCell, importCells,
+    startLoad,
+    loadCfg: () => get("loadCfg", "{}"),
+    setLoadCfg: (j) => { try { JSON.parse(j); put("loadCfg", j); } catch (e) {} },
+    loadRecs: () => JSON.stringify(jsonArr("loadRecs")),
+    deleteLoad: (round, t) => put("loadRecs", JSON.stringify(jsonArr("loadRecs").filter((r) => r && !(t ? r.t === t : (r.round || "") === round)))),
+    deleteCell: (n) => put("cellRecs", JSON.stringify(jsonArr("cellRecs").filter((r) => r && r.cell !== n))),
+    forget: () => pick(false),
+    quit: () => { S.wantConnected = false; dropLink(true); log("연결을 끊었어요"); },
+    start: startSlot, stop: stopSlot,
+    querySystem: () => { if (S.ready) send(P.sysQuery(), "충전기 설정 읽기"); },
+    setSystem: (m, sl) => setSystem(m, sl, S.sys ? S.sys.lcd : 2),
+    setSystem3: setSystem,
+    setConfig: (json) => { const keep = S.cfg.cells; S.cfg = Cfg.fromJson(json); S.cfg.cells = keep; saveCfg(); log("설정 저장"); },
+    surveyChargers: () => {}, switchCharger: () => pick(false),
+    share: (text) => { if (navigator.share) navigator.share({ text }).catch(() => copyText(text)); else copyText(text); },
+    copy: copyText,
+    clip: () => "",
+    openUrl: (u) => { if (/^https:\/\/github\.com\//.test(u)) window.open(u, "_blank"); },
+    // Firmware and admin tools are only in the Android app.
+    fwStart: () => {}, setLicense: () => false, setAdminKey: () => false, makeLicense: () => "", issuedExport: () => "{}", importIssued: () => -1,
+    adminLogout: () => {}, setIssuedInfo: () => {}, setGhToken: () => {}, setRevoked: () => {},
+  };
+  window.OctaWeb = { P, Cfg, LoadTest, S, autoConnect };
+  autoConnect();
+})();
+</script>
+<script>
+const STATUS_NAMES = { 0: "대기", 2: "충전 중", 3: "방전 중", 4: "휴식", 5: "충전 완료", 6: "방전 완료" };
+const MODE_NAMES = { 0: "충전", 1: "방전", 2: "브레이크인", 3: "사이클", 4: "맥스부스트", 5: "터보", 6: "3단 충전" };
+const FIELDS = [
+  ["fastMa", "빠른 충전 전류", 1000, 50, 3000, "처음 종료 전압까지 이 전류로 빠르게 충전합니다. 높을수록 발열이 커집니다"],
+  ["chargeMa", "유지 보충 전류", 300, 50, 3000, "유지 중 다시 채울 때 쓰는 낮은 전류. 200~400mA 권장"],
+  ["cutoffMv", "목표 전압 (충전 종료)", 1650, 1400, 1700, "이 전압에 닿으면 충전을 멈춰요. 보통은 -ΔV가 먼저 만충을 잡고, 이 값은 안전장치예요"],
+  ["restartMv", "다시 채우기 시작 전압", 1620, 1300, 1690, "유지 중 이 전압 아래로 떨어지면 다시 충전합니다"],
+  ["holdLimitMin", "유지 최대 시간", 60, 1, 600],
+  ["maxTopups", "최대 보충 횟수", 20, 1, 200],
+  ["tempC", "온도 차단", 40, 30, 60, "충전기 자체 온도 보호. 71 이상은 보호가 꺼지므로 60까지만 허용"],
+  ["timerMin", "안전 타이머", 120, 10, 600],
+  ["capacityMah", "용량 제한", 3000, 100, 9999],
+  ["deltaVMv", "-ΔV 감지 (0=끔)", 0, 0, 20],
+  ["trickleMa", "트리클 전류", 0, 0, 250],
+];
+const TOGGLES = [
+  ["autoRestart", "배터리를 뺐다 꽂거나 오류가 나면 자동 재시작", true],
+  ["hold", "종료 전압에 닿으면 유지하며 보충", true],
+];
+const ADV = [
+  ["presentMv", "배터리 있음으로 볼 최소 전압", 800, 100, 1500],
+  ["graceMs", "명령 후 판단 대기", 5000, 1000, 30000],
+  ["maxRestartsPerMin", "1분당 최대 재시작", 4, 1, 20],
+  ["pollMs", "상태 읽기 간격", 1000, 500, 10000],
+];
+const PROG = [
+  ["dischargeMa", "방전 전류", 1000, 100, 2500],
+  ["dCutoffMv", "방전 종료 전압", 1000, 800, 1200, "1셀 0.9V 아래로 내리면 과방전이에요"],
+  ["dEndMa", "방전 종료 전류 (0=끔)", 0, 0, 1000],
+  ["chargeRestMin", "충전 후 휴식", 10, 0, 60],
+  ["dischargeRestMin", "방전 후 휴식", 10, 0, 60],
+  ["cycleCount", "사이클 횟수", 1, 1, 99],
+  ["dCapMah", "방전 용량", 300, 10, 9999, "맥스부스트에서 먼저 뺄 용량"],
+  ["stage2Pct", "2단 용량 (%)", 50, 10, 90],
+  ["stage2Ma", "2단 충전 전류", 1000, 100, 3000],
+];
+const SELECTS = [
+  ["cycleMode", "사이클 순서", ["충전 → 방전", "방전 → 충전", "충전 → 방전 → 충전", "방전 → 충전 → 방전"]],
+  ["turboMode", "터보 전류 방식", ["고정 전류", "IR 자동"]],
+];
+const MODES = [
+  ["충전", "#e11d48", "앱이 관리하는 충전이에요. 1.65V까지 빠르게 채우고, 유지·보충·자동 재시작을 해요."],
+  ["방전", "#2563eb", "정해진 전압까지 방전해요. 용량 측정이나 보관 전 정리에 써요."],
+  ["브레이크인", "#d97706", "새 배터리 길들이기. 아주 낮은 전류로 천천히 충전·방전해요. -ΔV는 쓰지 않고 정한 용량만큼 넣으면 멈춰요. 회차를 고르면 값이 맞춰져요."],
+  ["사이클", "#7c3aed", "방전 습관 들이기 (브레이크인 끝난 뒤): 높은 전류로 방전 → 1분 쉬고 → 1A 충전을 10번 반복해요."],
+  ["맥스부스트", "#db2777", "먼저 조금 방전한 뒤 꽉 채워요. 레이스 직전용이에요."],
+  ["터보", "#ea580c", "높은 전류로 빠르게 충전해요. IR 40mΩ 넘는 배터리는 충전기가 거부해요."],
+  ["3단 충전", "#0d9488", "1단 방전 → 2단 충전 → 3단 충전 순서로 진행해요."],
+  ["매칭", "#0891b2", "전지 짝 맞추기용 측정: 완충 → 쉬고 → 정한 전류로 0.9V까지 방전해 용량을 재고 → 다시 완충해요. 끝나면 아래 \"전지 매칭\"에 결과와 짝 추천이 나와요."],
+];
+const SHOW = {
+  1: ["dischargeMa", "dCutoffMv", "dEndMa", "tempC", "timerMin"],
+  2: ["capacityMah", "fastMa", "cutoffMv", "dischargeMa", "dCutoffMv", "chargeRestMin", "dischargeRestMin", "tempC", "timerMin"],
+  3: ["cycleMode", "cycleCount", "fastMa", "dischargeMa", "cutoffMv", "dCutoffMv", "chargeRestMin", "dischargeRestMin", "deltaVMv", "tempC", "timerMin"],
+  4: ["fastMa", "dischargeMa", "cutoffMv", "dCutoffMv", "dCapMah", "chargeRestMin", "dischargeRestMin", "deltaVMv", "tempC", "timerMin"],
+  5: ["turboMode", "fastMa", "cutoffMv", "deltaVMv", "tempC", "timerMin"],
+  6: ["dischargeMa", "stage2Pct", "stage2Ma", "fastMa", "cutoffMv", "deltaVMv", "tempC", "timerMin"],
+  7: ["fastMa", "dischargeMa", "cutoffMv", "dCutoffMv", "chargeRestMin", "dischargeRestMin", "deltaVMv", "tempC", "timerMin"],
+};
+const RELABEL = { 2: { capacityMah: "배터리 용량", fastMa: "충전 전류" }, 3: { fastMa: "충전 전류" }, 4: { fastMa: "충전 전류" }, 5: { fastMa: "터보 충전 전류" }, 6: { dischargeMa: "1단 방전 전류", fastMa: "3단 충전 전류" }, 7: { fastMa: "충전 전류", dischargeMa: "측정 방전 전류", chargeRestMin: "충전 뒤 쉬는 시간 (식히기)" } };
+const PRESETS = {
+  race: { mode: 0, fastMa: 1500, chargeMa: 300, cutoffMv: 1650, restartMv: 1600, holdLimitMin: 30, maxTopups: 15, tempC: 40, timerMin: 90, capacityMah: 2000, deltaVMv: 3, trickleMa: 0, hold: true },
+  calm: { mode: 0, fastMa: 800, chargeMa: 300, cutoffMv: 1700, restartMv: 1600, holdLimitMin: 30, maxTopups: 15, tempC: 40, timerMin: 180, capacityMah: 2000, deltaVMv: 3, trickleMa: 0, hold: false },
+  neoSafe: { mode: 0, fastMa: 500, chargeMa: 200, cutoffMv: 1500, restartMv: 1400, holdLimitMin: 10, maxTopups: 3, tempC: 40, timerMin: 150, capacityMah: 1150, deltaVMv: 3, trickleMa: 0, hold: false },
+};
+// Neo Champ (AA Ni-MH, ~1900mAh) defaults for each mode. Shown as "기본값" next to each field.
+const MODE_DEFAULTS = [
+  // 기초 충전 (야멍챔프 레시피): 1A, 완충은 -ΔV로 판단, 1.70V·2000mAh·150분은 과충전 안전장치
+  { fastMa: 1000, chargeMa: 300, cutoffMv: 1700, restartMv: 1600, holdLimitMin: 30, maxTopups: 15, tempC: 40, timerMin: 150, capacityMah: 2000, deltaVMv: 3, trickleMa: 0, hold: false, autoRestart: true },
+  // 방전: 레시피의 첫 방전 500mA, 1셀 0.9V 컷 (그 아래는 과방전)
+  { dischargeMa: 500, dCutoffMv: 900, dEndMa: 0, tempC: 40, timerMin: 300 },
+  // 브레이크인: 회차별 용량 300→1200, 충전 0.1C · 방전 0.2C (열 안 나게 천천히)
+  { capacityMah: 300, fastMa: 100, cutoffMv: 1700, dischargeMa: 100, dCutoffMv: 900, chargeRestMin: 30, dischargeRestMin: 30, deltaVMv: 0, tempC: 40, timerMin: 660 },
+  // 사이클 = 방전 습관 들이기: 방전(충전기 최대 2.5A) → 1분 → 1A 충전, 10회
+  { cycleMode: 1, cycleCount: 10, fastMa: 1000, dischargeMa: 2500, cutoffMv: 1700, dCutoffMv: 900, chargeRestMin: 1, dischargeRestMin: 1, deltaVMv: 3, tempC: 40, timerMin: 600 },
+  { fastMa: 1000, dischargeMa: 500, cutoffMv: 1650, dCutoffMv: 900, dCapMah: 300, chargeRestMin: 5, dischargeRestMin: 5, deltaVMv: 3, tempC: 40, timerMin: 150 },
+  // 터보 = 추가 충전 범위(1.5~2.5A)의 낮은 쪽
+  { turboMode: 1, fastMa: 1500, cutoffMv: 1650, deltaVMv: 3, tempC: 40, timerMin: 90 },
+  { dischargeMa: 500, stage2Pct: 50, stage2Ma: 800, fastMa: 1200, cutoffMv: 1650, deltaVMv: 3, tempC: 40, timerMin: 150 },
+  // 매칭 = 충전기 사이클(충전 → 방전 → 충전) 1회. 충전 뒤 10분 식혀서 같은 조건으로 방전 용량을 재요
+  { fastMa: 1000, dischargeMa: 1000, cutoffMv: 1700, dCutoffMv: 900, chargeRestMin: 10, dischargeRestMin: 5, deltaVMv: 3, tempC: 40, timerMin: 600 },
+];
+const modeKeys = (m) => Object.keys(MODE_DEFAULTS[m]);
+const saveModeCfg = (m) => { const o = {}; for (const k of modeKeys(m)) o[k] = cfg[k]; localStorage.setItem("mcfg_" + m, JSON.stringify(o)); cfg.perMode = cfg.perMode || {}; cfg.perMode[m] = o; };
+// Every mode's values live in cfg.perMode so each slot can run its own mode.
+// Values saved by older builds (e.g. cycle 1.50V / 1회) would hide the recipe defaults: reset them once.
+const DEF_VER = "recipe2";
+// Fix 3: cycle/매칭 timer 600 (a total-time limit must not cut them short), break-in currents ≥ 100mA.
+function migrateFix3() {
+  if (localStorage.getItem("fix3")) return;
+  const fix = (m, o) => {
+    if (!o) return;
+    if ((m === 3 || m === 7) && (o.timerMin || 0) < 600) o.timerMin = 600;
+    if (m === 2) { if ((o.fastMa || 0) < 100) o.fastMa = 100; if ((o.dischargeMa || 0) < 100) o.dischargeMa = 100; }
+  };
+  for (let m = 0; m < MODE_DEFAULTS.length; m++) {
+    let o = null; try { o = JSON.parse(localStorage.getItem("mcfg_" + m)); } catch (e) {}
+    if (o) { fix(m, o); localStorage.setItem("mcfg_" + m, JSON.stringify(o)); }
+    if (cfg.perMode && cfg.perMode[m]) fix(m, cfg.perMode[m]);
+  }
+  fix(cfg.mode || 0, cfg);
+  localStorage.setItem("fix3", "1");
+}
+function migrateDefaults() {
+  migrateFix3();
+  if (localStorage.getItem("defVer") === DEF_VER) return;
+  for (let m = 0; m < MODE_DEFAULTS.length; m++) localStorage.removeItem("mcfg_" + m);
+  cfg.perMode = {};
+  Object.assign(cfg, MODE_DEFAULTS[cfg.mode || 0]);
+  localStorage.setItem("defVer", DEF_VER);
+  setTimeout(() => { try { toast("모드별 값을 레시피 기본값으로 새로 맞췄어요"); } catch (e) {} }, 500);
+}
+function ensurePerMode() {
+  cfg.perMode = cfg.perMode || {};
+  for (let m = 0; m < MODE_DEFAULTS.length; m++) {
+    if (m === (cfg.mode || 0)) { saveModeCfg(m); continue; }
+    let o = null; try { o = JSON.parse(localStorage.getItem("mcfg_" + m)); } catch (e) {}
+    cfg.perMode[m] = Object.assign({}, MODE_DEFAULTS[m], cfg.perMode[m] || {}, o || {});
+  }
+}
+function loadModeCfg(m) {
+  let o = null; try { o = JSON.parse(localStorage.getItem("mcfg_" + m)); } catch (e) {}
+  Object.assign(cfg, MODE_DEFAULTS[m], (cfg.perMode || {})[m] || {}, o || {});
+}
+let cfg = null; // filled from the service
+const sendCfg = () => Octa.setConfig(JSON.stringify(cfg));
+
+const UNIT = { dischargeMa:["mA",50], dCutoffMv:["mV",10], dEndMa:["mA",10], chargeRestMin:["분",1], dischargeRestMin:["분",1], cycleCount:["회",1], dCapMah:["mAh",10], stage2Pct:["%",10], stage2Ma:["mA",50], fastMa:["mA",50], chargeMa:["mA",50], cutoffMv:["mV",10], restartMv:["mV",10], holdLimitMin:["분",5], maxTopups:["회",1], tempC:["°C",1], timerMin:["분",10], capacityMah:["mAh",50], deltaVMv:["mV",1], trickleMa:["mA",10], presentMv:["mV",50], graceMs:["ms",500], maxRestartsPerMin:["회",1], pollMs:["ms",250] };
+// Voltages are kept in mV but shown and typed in volts (1.70 V); typing 1700 also works.
+const isVolt = (k) => (UNIT[k] || [""])[0] === "mV" && !/[dD]vMv$|deltaVMv/.test(k);
+const showVal = (k, v) => v === undefined || v === null || v === "" ? "" : isVolt(k) ? (v / 1000).toFixed(2) : v;
+function numRow(parent, [k, label, , min, max, hint]) {
+  const volt = isVolt(k);
+  const [u, stp] = volt ? ["V", 10] : UNIT[k] || ["", 1];
+  parent.insertAdjacentHTML("beforeend", `<div class="fr"><label for="f_${k}">${label}</label><div class="step"><button type="button" data-d="-1">−</button><input type="number" inputmode="${volt ? "decimal" : "numeric"}" id="f_${k}" min="${volt ? min / 1000 : min}" max="${volt ? max / 1000 : max}" step="${volt ? 0.01 : stp}"><button type="button" data-d="1">+</button><span class="u">${u}</span></div><span class="dv" id="dv_${k}"></span>${hint ? `<small>${hint}</small>` : ""}</div>`);
+  const inp = parent.querySelector(`#f_${k}`);
+  const commit = (v) => {
+    v = Number(String(v).replace(",", "."));
+    if (volt && Number.isFinite(v) && v > 0 && v < 10) v = v * 1000; // 1.7 → 1700 mV
+    v = volt ? Math.round(v / 10) * 10 : Math.round(v); if (!Number.isFinite(v)) v = cfg[k];
+    v = Math.min(max, Math.max(min, v)); inp.value = showVal(k, v); if (cfg[k] === v) return; cfg[k] = v; sendCfg(); markPreset("직접 설정"); onEdit();
+  };
+  inp.addEventListener("change", () => commit(inp.value));
+  inp.parentElement.querySelectorAll("button").forEach((b) => b.onclick = () => { if (cfg) commit((volt ? cfg[k] : Number(inp.value)) + Number(b.dataset.d) * stp); });
+}
+function markPreset(name) {
+  localStorage.setItem("preset", name);
+  document.querySelectorAll(".preset").forEach((b) => b.classList.toggle("on", b.textContent === name));
+}
+const form = document.getElementById("form"), form2 = document.getElementById("form2");
+FIELDS.forEach((f) => numRow(form, f));
+for (const [k, label] of TOGGLES) {
+  form.insertAdjacentHTML("beforeend", `<div class="fr"><label for="t_${k}">${label}</label><input type="checkbox" class="sw" id="t_${k}"></div>`);
+  form.querySelector(`#t_${k}`).addEventListener("change", (e) => { cfg[k] = e.target.checked; sendCfg(); markPreset("직접 설정"); onEdit(); });
+}
+PROG.forEach((f) => numRow(form, f));
+for (const [k, label, opts] of SELECTS) {
+  form.insertAdjacentHTML("beforeend", `<div class="fr"><label for="f_${k}">${label}</label><select id="f_${k}">${opts.map((o, n) => `<option value="${n}">${o}</option>`).join("")}</select></div>`);
+  form.querySelector(".fr:last-child").insertAdjacentHTML("beforeend", `<span class="dv" id="dv_${k}"></span>`);
+  document.getElementById("f_" + k).onchange = (e) => { cfg[k] = Number(e.target.value); sendCfg(); markPreset("직접 설정"); onEdit(); };
+}
+ADV.forEach((f) => numRow(form2, f));
+const EASY = [
+  ["easyMa", "충전 전류", 1000, 200, 3000],
+  ["easyMv", "종료 전압", 1700, 1250, 1800],
+  ["easyDvMv", "-ΔV 감지", 3, 1, 20],
+  ["easyCapMah", "용량 제한", 2000, 100, 9999],
+  ["easyTimerMin", "안전 타이머", 150, 10, 600],
+];
+Object.assign(UNIT, { easyMa: ["mA", 100], easyMv: ["mV", 10], easyDvMv: ["mV", 1], easyCapMah: ["mAh", 50], easyTimerMin: ["분", 10] });
+const formEasy = document.getElementById("formEasy");
+EASY.forEach((f) => numRow(formEasy, f));
+const modesEl = document.getElementById("modes");
+MODES.forEach(([name, col], m) => {
+  modesEl.insertAdjacentHTML("beforeend", `<button type="button" data-m="${m}" style="--mc:${col}">${name}</button>`);
+});
+modesEl.querySelectorAll("button").forEach((b) => b.onclick = () => {
+  if (!cfg) return; const nm = Number(b.dataset.m), om = cfg.mode || 0; if (nm === om) return;
+  saveModeCfg(om); cfg.mode = nm; loadModeCfg(nm); saveModeCfg(nm); sendCfg(); markPreset("직접 설정"); fillForm(); if (lastState) render(lastState);
+});
+document.getElementById("modeReset").onclick = () => {
+  if (!cfg) return; const m = cfg.mode || 0; Object.assign(cfg, MODE_DEFAULTS[m]); localStorage.removeItem("mcfg_" + m); saveModeCfg(m);
+  sendCfg(); fillForm(); markPreset(m === 0 ? "기본값" : "직접 설정"); toast(MODES[m][0] + " 모드를 네오챔프 기본값으로 바꿨어요");
+};
+// 브레이크인 회차 n: 용량 200+100n mAh, 충전 0.1C, 방전 0.2C (레시피대로 둘 다 0.1A 이상)
+const biSel = document.getElementById("biStep");
+biSel.innerHTML = '<option value="">직접 설정</option>' + Array.from({ length: 10 }, (_, k) => `<option value="${k + 1}">${k + 1}회차 · 용량 ${300 + k * 100}</option>`).join("");
+biSel.onchange = () => {
+  const n = Number(biSel.value); if (!cfg || !n) return;
+  const cap = 200 + 100 * n;
+  Object.assign(cfg, { capacityMah: cap, fastMa: Math.max(100, Math.round(cap / 10 / 10) * 10), dischargeMa: Math.max(100, Math.round(cap / 5 / 10) * 10), deltaVMv: 0, timerMin: 660, tempC: 40 });
+  sendCfg(); fillForm(); onEdit(); toast(`브레이크인 ${n}회차 값으로 맞췄어요`);
+};
+function onEdit() { if (cfg) { saveModeCfg(cfg.mode || 0); sendCfg(); renderDefaults(); renderEta(); } }
+function fmtDef(k, v) {
+  const sel = SELECTS.find((x) => x[0] === k); if (sel) return sel[2][v];
+  if (typeof v === "boolean") return v ? "켜짐" : "꺼짐";
+  if (isVolt(k)) return (v / 1000).toFixed(2) + "V";
+  return v + ((UNIT[k] || [""])[0]);
+}
+function renderDefaults() {
+  const m = cfg ? cfg.mode || 0 : 0, d = MODE_DEFAULTS[m];
+  form.querySelectorAll(".dv").forEach((el) => {
+    const k = el.id.slice(3);
+    if (!(k in d)) { el.style.display = "none"; return; }
+    el.style.display = ""; const same = cfg && cfg[k] === d[k];
+    el.classList.toggle("is", same); el.textContent = same ? "✓ 기본값" : "기본값 " + fmtDef(k, d[k]) + " · 눌러서 되돌리기";
+    el.onclick = () => { if (!cfg || cfg[k] === d[k]) return; cfg[k] = d[k]; sendCfg(); fillForm(); onEdit(); };
+  });
+}
+const BASE_LABEL = {};
+form.querySelectorAll(".fr").forEach((r) => { const inp = r.querySelector("input,select"); BASE_LABEL[inp.id.slice(2)] = r.querySelector("label").textContent; });
+// Rarely changed values stay folded unless they differ from the default.
+const MORE = ["restartMv", "holdLimitMin", "maxTopups", "timerMin", "capacityMah", "deltaVMv", "trickleMa", "tempC", "dEndMa", "chargeRestMin", "dischargeRestMin", "autoRestart"];
+let showMore = false;
+document.getElementById("moreBtn").onclick = () => { showMore = !showMore; document.getElementById("moreBtn").textContent = showMore ? "세부 설정 접기 ▴" : "세부 설정 더 보기 ▾"; applyMode(); };
+function applyMode() {
+  document.getElementById("biRow").style.display = cfg && (cfg.mode || 0) === 2 ? "" : "none";
+  if (cfg && cfg.mode === 2) { const n = Math.round((cfg.capacityMah - 200) / 100); document.getElementById("biStep").value = n >= 1 && n <= 10 ? String(n) : ""; }
+  try { renderEta(); } catch (e) {}
+  const m = cfg ? cfg.mode || 0 : 0;
+  modesEl.querySelectorAll("button").forEach((b) => b.classList.toggle("on", Number(b.dataset.m) === m));
+  document.getElementById("modeHelp").textContent = MODES[m][2] + " 여기서 고른 모드가 모든 슬롯의 기본이에요. 슬롯마다 다르게 하려면 슬롯을 누르세요.";
+  document.getElementById("presetRow").style.display = m === 0 ? "" : "none";
+  const mainKeys = [...FIELDS.map((f) => f[0]), ...TOGGLES.map((t) => t[0])];
+  form.querySelectorAll(".fr").forEach((r) => {
+    const k = r.querySelector("input,select").id.slice(2);
+    const inMode = m === 0 ? mainKeys.includes(k) : SHOW[m].includes(k);
+    const d = MODE_DEFAULTS[m], changed = cfg && k in d && cfg[k] !== d[k];
+    r.style.display = inMode && (showMore || !MORE.includes(k) || changed) ? "" : "none";
+    r.querySelector("label").textContent = (RELABEL[m] || {})[k] || BASE_LABEL[k];
+    const hint = r.querySelector("small"); if (hint) hint.style.display = m !== 0 && (k === "fastMa" || k === "cutoffMv") ? "none" : "";
+  });
+}
+function fillForm() {
+  for (const [k] of [...FIELDS, ...ADV, ...PROG, ...SELECTS, ...EASY]) document.getElementById("f_" + k).value = showVal(k, cfg[k] ?? "");
+  applyMode();
+  for (const [k] of TOGGLES) document.getElementById("t_" + k).checked = cfg[k];
+  renderDefaults();
+}
+document.querySelectorAll(".preset").forEach((b) => b.onclick = () => {
+  if (!cfg) return; Object.assign(cfg, PRESETS[b.dataset.p]); sendCfg(); fillForm(); markPreset(b.textContent); toast(b.textContent + " 설정을 적용했습니다");
+});
+markPreset(localStorage.getItem("preset") || "기본값");
+
+const slotsEl = document.getElementById("slots");
+const selected = Array(8).fill(false);
+for (let i = 0; i < 8; i++) {
+  slotsEl.insertAdjacentHTML("beforeend", `
+  <div class="slot" id="s${i}">
+    <div class="top"><span class="no">${i + 1}</span><span class="pm"></span></div>
+    <div class="v empty">—</div>
+    <span class="st"></span>
+    <div class="row2"><span class="a"></span><span class="ir"></span></div>
+    <div class="hbar"><i></i></div>
+    <div class="meta"></div>
+    <button class="tg">▶</button>
+    <div class="raw"></div>
+  </div>`);
+  const el = document.getElementById("s" + i);
+  el.querySelector(".tg").onclick = (e) => {
+    e.stopPropagation();
+    const b = e.currentTarget, s = lastState && lastState.slots ? lastState.slots[i] : null;
+    const running = s && (s.status === 2 || s.status === 3 || s.status === 4 || s.pending || loadOn(s));
+    tapFeedback(b, running ? "정지…" : "시작…");
+    if (running) Octa.stop(i); else Octa.start(i);
+  };
+}
+const BADGE_MODE = { 0: ["충전", "#e11d48"], 1: ["방전", "#2563eb"], 2: ["브레이크인", "#d97706"], 3: ["사이클", "#7c3aed"], 4: ["부스트", "#db2777"], 5: ["터보", "#ea580c"], 6: ["3단 충전", "#0d9488"] };
+function badgeFor(s) {
+  if (s.error) return [s.errorName || "오류", "#b91c1c"];
+  if (!(s.voltageMv > 100)) return ["비어 있음", "#374151"];
+  if (s.status === 5 || s.status === 6) return [STATUS_NAMES[s.status], "#16a34a"];
+  if (s.load && LOAD_ON.includes(s.load.phase)) return [s.load.phase === "load" ? `부하 ${s.load.sec}/${s.load.of}초` : "부하 등급", "#0891b2"];
+  if (s.load && s.load.phase === "fail" && !(s.status === 2 || s.status === 3)) return ["부하 실패", "#b91c1c"];
+  if (s.load && s.load.phase === "done" && !(s.status === 2 || s.status === 3)) return ["부하 끝", "#16a34a"];
+  if (s.pending) return ["시작 중…", "#b45309"];
+  if (s.ctlState === "holding") return ["유지", "#0891b2"];
+  if ((s.status === 2 || s.status === 3) && s.runMode === 7) return [s.status === 3 ? "측정 중" : "매칭", "#0891b2"];
+  if (s.status === 2 || s.status === 3) return BADGE_MODE[s.mode] || [STATUS_NAMES[s.status], "#e11d48"];
+  if (s.status === 4) return ["휴식", "#64748b"];
+  return [STATUS_NAMES[s.status] ?? `상태 ${s.status}`, "#6b7280"];
+}
+const CTL_LABEL = { program: "충전기 프로그램", off: "", charging: "관리: 충전", holding: "관리: 유지", waiting: "관리: 배터리 기다림", done: "관리: 끝" };
+// Battery health score (0-100), estimated from internal resistance (needs Expert mode).
+// Reference: high-power Ni-MH AA such as Neo Champ. <=15 mOhm = 100, 40 mOhm = 50, >=80 mOhm = 0.
+const lastIr = Array(8).fill(0);
+function healthScore(ir) {
+  if (!ir) return null;
+  if (ir <= 15) return 100;
+  if (ir <= 40) return Math.round(100 - (ir - 15) * 2);
+  return Math.max(0, Math.round(50 - (ir - 40) * 1.25));
+}
+const scoreLabel = (sc) => sc === null ? "-" : `${sc}점 (${sc >= 85 ? "아주 좋음" : sc >= 70 ? "좋음" : sc >= 50 ? "보통" : sc >= 30 ? "약함" : "교체 권장"})`;
+const fmtTime = (t) => `${Math.floor(t / 60)}분 ${t % 60}초`;
+function render(st) {
+  const conn = document.getElementById("conn");
+  document.getElementById("hdr").classList.toggle("on", !!(st.running && st.ready));
+  renderLic(st);
+  renderRevoke(st);
+  document.getElementById("fwTestRow").style.display = st.adminApp ? "" : "none";
+  form2.style.display = "";
+  document.getElementById("advSum").textContent = "고급 설정 / 연결 / 기록";
+  document.getElementById("revBanner").style.display = st.revoked ? "" : "none";
+  document.getElementById("connHint").style.display = st.running && !st.ready ? "" : "none";
+  slotsEl.classList.toggle("off", !st.ready);
+  if (!st.running) { conn.textContent = st.bt === false ? "블루투스 권한이 필요합니다. 맨 아래 \"다시 연결\"을 누르세요" : "서비스 꺼짐. \"다시 연결\"을 누르세요"; return; }
+  conn.textContent = st.ready ? `연결됨: ${st.device}` + (st.fwVer ? ` · 펌웨어 ${st.fwVer} · 하드웨어 ${st.hw}` : "") : (st.scanning ? "충전기 찾는 중…" : "연결 중…");
+  if (!cfg) { cfg = st.cfg; for (const [k, , d] of EASY) if (cfg[k] === undefined) cfg[k] = d; migrateDefaults(); ensurePerMode(); if (!cfg.slotMode) cfg.slotMode = Array(8).fill(-1); sendCfg(); fillForm(); }
+  renderFw(st.fw);
+  if (st.sys && JSON.stringify(st.sys) !== sysShown) { sysShown = JSON.stringify(st.sys); renderSys(st.sys); }
+  const cm = st.sys ? (st.sys.mode === 0 ? "Expert" : st.sys.mode === 1 ? "Easy" : "모드 " + st.sys.mode) : "확인 중";
+  const c2 = st.cfg || cfg;
+  document.getElementById("modeLine").textContent = `기본 모드 ${MODES[c2.mode || 0][0]}` + (st.sys ? "" : " · 충전기 설정 읽는 중");
+  if (cfg && st.cfg && Array.isArray(st.cfg.cells)) cfg.cells = st.cfg.cells;
+  try { renderChargers(st); } catch (e) {}
+  // 4-slot NC3000: show only its slots; firmware tools are for the Octa only.
+  const nSl = st.slotCount || 8;
+  document.querySelectorAll(".slot").forEach((el, k) => { el.style.display = k < nSl ? "" : "none"; });
+  document.getElementById("fwBox").style.display = st.slotCount && st.slotCount !== 8 ? "none" : "";
+  st.slots.forEach((s, i) => {
+    const el = document.getElementById("s" + i);
+    if (s.status !== undefined) {
+      const b = badgeFor(s);
+      const stEl = el.querySelector(".st");
+      stEl.textContent = b[0]; el.style.setProperty("--mc", b[1]);
+      const vEl = el.querySelector(".v");
+      if (s.voltageMv > 100) { vEl.className = "v"; vEl.innerHTML = (s.voltageMv / 1000).toFixed(3) + "<small>V</small>"; }
+      else { vEl.className = "v empty"; vEl.textContent = "—"; }
+      if (s.irMohm > 0) lastIr[i] = s.irMohm;
+      if (s.voltageMv < 100) lastIr[i] = 0;
+      const aEl = el.querySelector(".a"), ma = s.currentMa || 0;
+      aEl.textContent = s.voltageMv > 100 ? `${(Math.abs(ma) / 1000).toFixed(2)}A` : ""; aEl.className = "a" + (s.status === 3 ? " neg" : "");
+      const ir = lastIr[i], irEl = el.querySelector(".ir");
+      irEl.textContent = ir ? ir + "mΩ" : ""; irEl.style.color = !ir ? "" : ir <= 20 ? "#86efac" : ir <= 30 ? "#fde68a" : "#fca5a5";
+      const sc = healthScore(ir), hb = el.querySelector(".hbar i");
+      hb.style.width = sc === null ? "0" : sc + "%"; hb.style.background = sc === null ? "" : sc >= 70 ? "#22c55e" : sc >= 50 ? "#f5b041" : "#ef4444";
+      const left = slotLeft(s, i);
+      if (s.load && s.load.phase !== "off" && !(s.load.phase === "done" && (s.status === 2 || s.status === 3))) el.querySelector(".meta").textContent = s.load.note;
+      else el.querySelector(".meta").textContent = s.voltageMv > 100 ? (left !== null ? `⏱ ${Math.floor(left / 60)}:${String(Math.round(left) % 60).padStart(2, "0")} 남음` : `${s.capacityMah}mAh · ${Math.floor(s.timeS / 60)}분`) : "";
+      el.querySelector(".raw").textContent = s.raw;
+    }
+    const tg = el.querySelector(".tg");
+    if (!tg.dataset.busy) {
+      const run = s.status === 2 || s.status === 3 || s.status === 4 || s.pending || loadOn(s);
+      tg.textContent = run ? "■ 정지" : "▶ 시작"; tg.className = "tg" + (run ? " run" : "");
+      tg.disabled = !st.ready || !(s.voltageMv > 100);
+    }
+    const pm = slotModeOf(i), pmEl = el.querySelector(".pm");
+    pmEl.textContent = SHORT_MODE[pm] + (cfg && cfg.slotMode && cfg.slotMode[i] >= 0 ? "" : "");
+    pmEl.style.setProperty("--pc", MODES[pm][1]);
+    if (loadOn(s)) { pmEl.textContent = "부하 등급"; pmEl.style.setProperty("--pc", "#0891b2"); }
+  });
+}
+const SHORT_MODE = ["충전", "방전", "브레이크", "사이클", "부스트", "터보", "3단", "매칭"];
+const slotModeOf = (i) => cfg && cfg.slotMode && cfg.slotMode[i] >= 0 ? cfg.slotMode[i] : (cfg ? cfg.mode || 0 : 0);
+function setSlotMode(i, m) {
+  if (!cfg) { toast("앱이 아직 충전기 설정을 못 받았어요. 잠시 후 다시 눌러 주세요"); return; }
+  if (!Array.isArray(cfg.slotMode)) cfg.slotMode = [-1, -1, -1, -1, -1, -1, -1, -1];
+  cfg.slotMode[i] = m;
+  try { ensurePerMode(); } catch (e) {}
+  try { sendCfg(); } catch (e) {}
+  renderDetail(); if (lastState) try { render(lastState); } catch (e) {}
+}
+const ro = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c < 11172 && c % 28 !== 0 && c % 28 !== 8 ? "으로" : "로"; };
+// ---------- time estimates (Neo Champ ~1900 mAh; Ni-MH takes ~10 % more charge than it gives back) ----------
+const NEO_MAH = 1900, CHG_EFF = 1.1;
+const fmtDur = (min) => { min = Math.round(min); return min >= 60 ? `${Math.floor(min / 60)}시간 ${min % 60 ? (min % 60) + "분" : ""}`.trim() : `${min}분`; };
+function modeMinutes(m, c) {
+  const ch = (mah) => mah * CHG_EFF / Math.max(50, c.fastMa) * 60, dis = (mah) => mah / Math.max(50, c.dischargeMa) * 60;
+  const cr = c.chargeRestMin || 0, dr = c.dischargeRestMin || 0;
+  switch (m) {
+    case 0: case 5: return ch(NEO_MAH);
+    case 1: return dis(NEO_MAH);
+    case 2: return dis(NEO_MAH) + dr + ch(c.capacityMah || NEO_MAH) + cr;
+    case 3: { const [nc, nd] = [[1, 1], [1, 1], [2, 1], [1, 2]][c.cycleMode || 0]; return (c.cycleCount || 1) * (nc * (ch(NEO_MAH) + cr) + nd * (dis(NEO_MAH) + dr)); }
+    case 4: return dis(c.dCapMah || 300) + dr + ch(c.dCapMah || 300) + cr;
+    case 7: return 2 * (ch(NEO_MAH) + cr) + dis(NEO_MAH) + dr;
+    case 6: { const p = (c.stage2Pct || 50) / 100; return dis(NEO_MAH) + NEO_MAH * p * CHG_EFF / Math.max(50, c.stage2Ma) * 60 + ch(NEO_MAH * (1 - p)); }
+  }
+  return 0;
+}
+const ETA_NOTE = ["빈 배터리 기준", "꽉 찬 배터리 기준", "방전→충전, 휴식 포함", "휴식 포함", "충전된 배터리 기준", "빈 배터리 기준", "꽉 찬 배터리 기준", "빈 배터리, 휴식 포함"];
+function renderEta() {
+  if (!cfg) return;
+  const m = cfg.mode || 0;
+  document.getElementById("modeEta").textContent = `⏱ 예상 시간: 약 ${fmtDur(modeMinutes(m, cfg))} (네오챔프 1900mAh, ${ETA_NOTE[m]})`;
+}
+// Remaining minutes for a running slot, from what has gone in or out so far.
+// Uses the cell's own measured capacity when the slot's cell has one, otherwise 1900mAh.
+let cellMah = {};
+function refreshCellMah() { try { cellMah = {}; for (const c of cellSummary()) cellMah[c.cell] = c.mah; } catch (e) {} }
+function slotLeft(s, i) {
+  const a = Math.abs(s.currentMa || 0);
+  if (a < 50) return null;
+  const nm = i >= 0 && cfg && cfg.cells ? cfg.cells[i] : "", cap = (nm && cellMah[nm]) || NEO_MAH;
+  if (s.status === 2) return Math.max(0, cap * CHG_EFF - s.capacityMah) / a * 60;
+  if (s.status === 3) return Math.max(0, cap - s.capacityMah) / a * 60;
+  return null;
+}
+function toast(t) { const c = document.getElementById("conn"); c.textContent = t; }
+
+// ---------- charger system settings ----------
+let sys = null, segBusy = 0;
+// Expert / Easy at the top: one tap saves it to the charger.
+document.querySelectorAll("#sysSeg button").forEach((b) => b.onclick = () => {
+  if (!sys || !lastState || !lastState.ready) return toast("충전기에 연결되면 바꿀 수 있어요");
+  const v = Number(b.dataset.v); if (v === sys.mode) return;
+  document.querySelectorAll("#sysSeg button").forEach((x) => x.classList.toggle("on", x === b));
+  clearTimeout(segBusy); segBusy = setTimeout(() => { segBusy = 0; }, 3000);
+  try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+  Octa.setSystem3(v, sys.sleepMin, sys.lcd || 2);
+  toast(v === 0 ? "전문가(Expert) 모드로 바꿨어요 · 내부저항 측정" : "간편(Easy) 모드로 바꿨어요");
+});
+const sysSleepSel = document.getElementById("sysSleep");
+[0, 1, 3, 5, 10, 15, 30, 60, 120].forEach((m) => sysSleepSel.insertAdjacentHTML("beforeend", `<option value="${m}">${m ? m + "분" : "끄지 않음"}</option>`));
+function renderSys(x) {
+  if (!x) return;
+  if (!segBusy) document.querySelectorAll("#sysSeg button").forEach((b) => b.classList.toggle("on", Number(b.dataset.v) === x.mode));
+  sys = x;
+  document.getElementById("sysMode").value = String(x.mode);
+  sysSleepSel.value = String(x.sleepMin);
+  document.getElementById("sysLcd").value = String(x.lcd || 2);
+  document.getElementById("sysInfo").textContent = `현재: ${x.mode === 0 ? "Expert" : x.mode === 1 ? "Easy" : "모드 " + x.mode}, 밝기 ${["", "어둡게", "보통", "밝게"][x.lcd] || "-"}, 화면 꺼짐 ${x.sleepMin ? x.sleepMin + "분" : "끄지 않음"}`;
+}
+
+document.getElementById("sysRead").onclick = () => Octa.querySystem();
+document.getElementById("sysSave").onclick = () => {
+  if (!sys) return toast("먼저 연결해서 설정을 읽어 오세요");
+  Octa.setSystem3(Number(document.getElementById("sysMode").value), Number(sysSleepSel.value), Number(document.getElementById("sysLcd").value));
+  tapFeedback(document.getElementById("sysSave"), "저장했어요 ✓", 2000);
+};
+
+// ---------- firmware ----------
+const FW_PHASE = { idle: "", download: "준비 중", boot: "확인 중", prepare: "업데이트 모드로 전환 중", handshake: "충전기 재시작 대기", send: "보내는 중", end: "마무리 중", done: "완료", fail: "실패" };
+function fwGo(which) {
+  if (!document.getElementById("fwOk").checked) { document.getElementById("fwState").textContent = "먼저 위 체크 박스에 체크해 주세요"; return; }
+  document.getElementById("fwState").textContent = "시작합니다…";
+  document.getElementById("fwOk").checked = false;
+  Octa.fwStart(which);
+}
+document.getElementById("fwTest").onclick = () => fwGo("test");
+document.getElementById("fwCheck").onclick = () => fwGo("yameong_check");
+document.getElementById("fwMain").onclick = () => fwGo("yameong_main");
+document.getElementById("fwBoot").onclick = () => fwGo("yameong_boot");
+document.getElementById("fwOfficial").onclick = () => fwGo("official");
+let licSt = {};
+let acInit = false;
+function renderLic(st) {
+  licSt = st;
+  const ac = document.getElementById("adminCard");
+  ac.style.display = st.adminApp ? "block" : "none";
+  if (st.adminApp && !acInit) { acInit = true; ac.open = !st.admin; }
+  if (st.adminApp) document.getElementById("acSum").textContent = `👑 관리자 (허락 · 취소)` + (st.issued && st.issued.length ? ` · 허락 ${st.issued.filter((x) => !x.revoked).length}대` : "");
+  document.getElementById("acKeyRow").style.display = st.admin ? "none" : "grid";
+  document.getElementById("acTools").style.display = st.admin ? "grid" : "none";
+  document.getElementById("acSelf").style.display = st.code && !st.licensed ? "" : "none";
+  if (st.adminApp) { document.querySelector("h1").innerHTML = '<span class="y">야멍</span><span class="p">관리자</span>'; }
+  const ab = document.getElementById("adminBanner");
+  if (ab) ab.style.display = st.adminApp && !st.admin ? "" : "none";
+  document.getElementById("licCode").textContent = st.code || "-";
+  document.getElementById("licState").textContent = !st.code ? "연결하면 보여요" : st.revoked ? "⛔ 관리자가 이 충전기의 사용을 취소했어요" : st.licensed ? "✅ 허락됨: 야멍 펌웨어를 올릴 수 있어요" : "아직 허락 전이에요. 아래 버튼으로 관리자에게 요청하세요.";
+  document.getElementById("licAsk").style.display = st.licensed || !st.code || st.revoked ? "none" : "";
+  document.getElementById("adminTools").style.display = st.admin && st.code && !st.licensed ? "flex" : "none";
+  ["fwMain", "fwBoot", "fwCheck", "fwTest"].forEach((id) => document.getElementById(id).disabled = !st.licensed);
+}
+const say = (t) => { document.getElementById("fwState").textContent = t; document.getElementById("fwBox").open = true; };
+document.getElementById("licAsk").onclick = () => Octa.share(`야멍 허락 요청 ${licSt.code}${licSt.modelName ? ` [${licSt.modelName}]` : ""}\n(관리자는 이 메시지를 복사한 뒤 야멍 앱을 열면 돼요)`);
+document.getElementById("mkSelf").onclick = () => { const l = Octa.makeLicense(licSt.code); if (l && Octa.setLicense(l)) say("이 충전기를 허락했어요"); };
+const acMsg = (t) => document.getElementById("acMsg").textContent = t;
+document.getElementById("acKeySave").onclick = () => {
+  const ok = Octa.setAdminKey(document.getElementById("acKey").value.trim());
+  document.getElementById("acKey").value = "";
+  alertish(ok ? "👑 관리자 열쇠를 저장했어요" : "관리자 열쇠가 맞지 않아요. 파일 내용 전체를 붙여넣었는지 확인해 주세요");
+};
+document.getElementById("ghMake").onclick = () => Octa.openUrl("https://github.com/settings/tokens/new?scopes=gist&description=yameong-revoke");
+document.getElementById("ghSave").onclick = () => { const v = document.getElementById("ghTok").value.trim(); if (v) Octa.setGhToken(v); document.getElementById("ghTok").value = ""; };
+const codeOf = (v) => (v.replace(/:/g, "").toUpperCase().match(/[0-9A-F]{12}/) || [])[0];
+document.getElementById("revGo").onclick = () => {
+  const c = codeOf(document.getElementById("revCode").value); if (!c) return document.getElementById("revMsg").textContent = "충전기 코드 12자리를 넣어 주세요";
+  if (confirmRev(c, true)) document.getElementById("revCode").value = "";
+};
+function confirmRev(c, rev) {
+  const box = document.getElementById("revMsg");
+  if (box.dataset.ask !== c + rev) { box.dataset.ask = c + rev; box.textContent = `${c} 을(를) ${rev ? "취소" : "다시 허락"}할까요? 버튼을 한 번 더 누르면 진행해요.`; return false; }
+  box.dataset.ask = ""; Octa.setRevoked(c, rev); return true;
+}
+let issuedSig = "";
+function renderRevoke(st) {
+  if (!st.adminApp || !st.admin) return;
+  document.getElementById("ghRow").style.display = st.gh ? "none" : "grid";
+  document.getElementById("ghState").textContent = st.gh ? `GitHub 연결됨: ${st.gh}` : "";
+  const box = document.getElementById("revMsg");
+  if (st.revMsg && !box.dataset.ask) box.textContent = st.revMsg;
+  ["revGo"].forEach((id) => document.getElementById(id).disabled = !!st.revBusy || !st.gh);
+  const list = (st.issued || []).slice().sort((a, b) => b.t - a.t);
+  const sig = JSON.stringify(list) + st.revBusy + st.gh;
+  if (sig === issuedSig) return; issuedSig = sig;
+  const el = document.getElementById("issuedList");
+  const nOn = list.filter((x) => !x.revoked).length;
+  el.innerHTML = list.length ? `<small class="note">내가 허락한 충전기 ${list.length}대 · 사용 중 ${nOn} · 취소 ${list.length - nOn}</small>` + list.map((x) => {
+    const d = new Date(x.t); const ds = `${d.getFullYear() % 100}.${d.getMonth() + 1}.${d.getDate()}`;
+    const mc = x.model === "Octa" ? "#7c3aed" : x.model === "NC3000" ? "#0891b2" : "#475569";
+    return `<div style="background:#0b1020;border:1px solid ${x.revoked ? "#7f1d1d" : "var(--line)"};border-radius:10px;padding:8px 10px;display:grid;gap:6px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <b style="font-size:15px;flex:1">${x.name ? esc(x.name) : '<span style="color:var(--dim)">이름 없음</span>'}</b>
+        <span style="background:${mc};color:#fff;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:700">${x.model ? esc(x.model) : "기종 모름"}</span>
+        <span style="background:${x.revoked ? "#b91c1c" : "#16a34a"};color:#fff;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:700">${x.revoked ? "⛔ 취소됨" : "✅ 사용 중"}</span>
+      </div>
+      <small style="color:var(--dim);font-family:ui-monospace,monospace">${x.code} · ${ds} 허락</small>
+      <div style="display:flex;gap:6px">
+        <button class="sec isEdit" data-c="${x.code}" style="padding:6px 10px;flex:1">이름·기종 고치기</button>
+        <button class="${x.revoked ? "sec" : "bad"} isRev" data-c="${x.code}" data-r="${x.revoked ? 0 : 1}" style="padding:6px 10px" ${st.revBusy || !st.gh ? "disabled" : ""}>${x.revoked ? "다시 허락" : "취소"}</button>
+      </div>
+      <div class="isForm" data-c="${x.code}" style="display:none;gap:6px;grid-template-columns:1fr auto auto">
+        <input maxlength="20" value="${esc(x.name || "")}" placeholder="누구인지" style="background:#111827;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0">
+        <select style="background:#111827;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px">${["", "Octa", "NC3000"].map((m) => `<option value="${m}" ${m === (x.model || "") ? "selected" : ""}>${m || "기종"}</option>`).join("")}</select>
+        <button style="padding:6px 10px">저장</button>
+      </div></div>`;
+  }).join("") : '<small class="note">아직 이 앱으로 허락한 충전기가 없어요. 예전에 허락한 충전기는 아래에 코드를 넣어 취소할 수 있어요.</small>';
+  el.querySelectorAll(".isRev").forEach((b) => b.onclick = () => confirmRev(b.dataset.c, b.dataset.r === "1"));
+  el.querySelectorAll(".isEdit").forEach((b) => b.onclick = () => { const f = el.querySelector(`.isForm[data-c="${b.dataset.c}"]`); f.style.display = f.style.display === "grid" ? "none" : "grid"; });
+  el.querySelectorAll(".isForm").forEach((f) => f.querySelector("button").onclick = () => {
+    Octa.setIssuedInfo(f.dataset.c, f.querySelector("select").value, f.querySelector("input").value); issuedSig = ""; toast("저장했어요");
+  });
+}
+function alertish(t) { toast(t); acMsg(t); }
+document.getElementById("acOk").onclick = () => {
+  const v = document.getElementById("acReq").value.toUpperCase().replace(/[^0-9A-F]/g, " ");
+  const m = v.match(/[0-9A-F]{12}/) || document.getElementById("acReq").value.replace(/:/g, "").toUpperCase().match(/[0-9A-F]{12}/);
+  if (!m) return acMsg("충전기 코드(12자리)를 찾지 못했어요");
+  const code = m[0], l = Octa.makeLicense(code);
+  if (!l) return acMsg("허락 코드를 만들지 못했어요");
+  const mm = document.getElementById("acReq").value.match(/\[([^\]]{1,12})\]/);
+  Octa.setIssuedInfo(code, mm ? mm[1] : "", document.getElementById("acName").value || "");
+  document.getElementById("acName").value = "";
+  acMsg(code + " 허락 코드를 만들었어요. 카톡으로 보내세요.");
+  document.getElementById("acReq").value = "";
+  Octa.share(`야멍 허락 코드 ${code} ${l}\n(이 메시지를 복사한 뒤 야멍 앱을 열면 자동으로 들어가요)`);
+};
+document.getElementById("acExp").onclick = () => Octa.share("YAMEONG-ISSUED " + Octa.issuedExport() + "\n(관리자 폰에서 이 글을 복사한 뒤 야멍 앱을 열면 목록이 들어가요)");
+document.getElementById("acOff").onclick = (e) => {
+  const b = e.currentTarget;
+  if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "한 번 더 누르면 관리자를 꺼요 (열쇠 파일로 다시 켤 수 있어요)"; setTimeout(() => { delete b.dataset.sure; b.textContent = "이 폰에서 관리자 끄기"; }, 4000); return; }
+  Octa.adminLogout(); toast("이 폰에서 관리자를 껐어요"); setTimeout(() => location.reload(), 600);
+};
+document.getElementById("acSelf").onclick = () => { const l = Octa.makeLicense(licSt.code); if (l) Octa.setIssuedInfo(licSt.code, licSt.modelName || "", "나"); acMsg(l && Octa.setLicense(l) ? "내 충전기를 허락했어요" : "허락하지 못했어요"); };
+let lastClip = "";
+// Everything goes through KakaoTalk: copy the message, open the app, and it is picked up here.
+// ---------- switch between chargers ----------
+const chgPanel = document.getElementById("chgPanel");
+document.getElementById("chgBtn").onclick = () => {
+  const open = chgPanel.style.display === "none";
+  chgPanel.style.display = open ? "" : "none";
+  if (open) { Octa.surveyChargers(); chgSig = ""; if (lastState) renderChargers(lastState); }
+};
+let chgSig = "";
+function renderChargers(st) {
+  if (chgPanel.style.display === "none") return;
+  const list = (st.chargers || []).slice().sort((a, b) => (b.current - a.current) || (b.near - a.near) || (b.rssi - a.rssi) || (b.t - a.t));
+  const sig = JSON.stringify(list) + st.surveying + st.ready;
+  if (sig === chgSig) return; chgSig = sig;
+  document.getElementById("chgHead").textContent = st.surveying ? "주변 충전기를 찾는 중… (8초)" : list.length ? "누르면 그 충전기로 바꿔 연결해요" : "충전기를 못 찾았어요. 전원을 켜고 다시 눌러 보세요";
+  document.getElementById("chgList").innerHTML = list.map((c) => {
+    const mc = c.model === "Octa" ? "#7c3aed" : c.model === "NC3000" ? "#0891b2" : "#475569";
+    const sig2 = c.near ? (c.rssi > -65 ? "신호 강함" : c.rssi > -80 ? "신호 보통" : "신호 약함") : "주변에 안 보임";
+    return `<button class="sec chgItem" data-a="${esc(c.addr)}" ${c.current ? "disabled" : ""} style="display:flex;align-items:center;gap:8px;text-align:left;padding:10px">
+      <span style="flex:1"><b>${esc(c.name)}</b><br><small style="color:var(--dim)">${c.current ? (st.ready ? "✅ 지금 연결됨" : "연결 중…") : sig2}</small></span>
+      <span style="background:${mc};color:#fff;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:700">${c.model ? esc(c.model) : "기종 모름"}</span></button>`;
+  }).join("");
+  document.querySelectorAll(".chgItem").forEach((b) => b.onclick = () => { Octa.switchCharger(b.dataset.a); chgPanel.style.display = "none"; toast("충전기를 바꾸는 중이에요…"); });
+}
+function onShared(t) { handlePasted(t); }
+function onAppFocus() {
+  let c = ""; try { c = Octa.clip(); } catch (e) {}
+  if (!c || c === lastClip) return;
+  lastClip = c;
+  handlePasted(c);
+}
+function handlePasted(c) {
+  const mi = c.match(/YAMEONG-ISSUED (\{[\s\S]*\})/);
+  if (mi) { const n = licSt.admin ? Octa.importIssued(mi[1]) : -1; toast(n < 0 ? "관리자 폰에서만 허락 목록을 받을 수 있어요" : `허락 목록 ${n}대를 받았어요`); return; }
+  let m = c.match(/야멍 허락 코드 ([0-9A-F]{12}) ([A-Za-z0-9_-]{80,90})/);
+  if (m) {
+    if (m[1] !== licSt.code) { say("이 허락 코드는 다른 충전기 것이에요 (" + m[1] + ")"); return; }
+    say(Octa.setLicense(m[2]) ? "✅ 허락 코드를 넣었어요. 이제 야멍 펌웨어를 올릴 수 있어요" : "허락 코드가 맞지 않아요");
+    return;
+  }
+  m = c.match(/야멍 허락 요청 ([0-9A-F]{12})(?: \[([^\]]{1,12})\])?/);
+  if (m && licSt.admin) {
+    const code = m[1], model = m[2] || "";
+    document.getElementById("adminCard").open = true;
+    const box = document.getElementById("adminAsk");
+    box.innerHTML = `👑 <b>${code}</b>${model ? ` (${esc(model)})` : ""} 충전기가 허락을 요청했어요.<input id="askName" maxlength="20" placeholder="누구인지 (예: 철수)" style="display:block;width:100%;margin:6px 0;background:#0b1020;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px"><button id="okAsk">허락하고 카톡으로 보내기</button>`;
+    document.getElementById("fwBox").open = true;
+    document.getElementById("okAsk").onclick = () => {
+      const l = Octa.makeLicense(code);
+      if (!l) return say("허락 코드를 만들지 못했어요");
+      Octa.setIssuedInfo(code, model, document.getElementById("askName").value || "");
+      box.textContent = "";
+      Octa.share(`야멍 허락 코드 ${code} ${l}\n(이 메시지를 복사한 뒤 야멍 앱을 열면 자동으로 들어가요)`);
+    };
+    return;
+  }
+  if (licSt.adminApp && licSt.admin && /^\s*(ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})\s*$/.test(c)) { Octa.setGhToken(c.trim()); acMsg("GitHub 열쇠를 확인하는 중이에요"); return; }
+  if (/^[A-Za-z0-9+/=]{150,200}$/.test(c.trim()) && !licSt.admin) {
+    say(Octa.setAdminKey(c.trim()) ? "👑 관리자 열쇠를 저장했어요. 이 폰이 관리자예요" : "");
+  }
+}
+window.addEventListener("focus", onAppFocus);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) onAppFocus(); });
+function renderFw(f) {
+  document.getElementById("fwBarBox").style.display = f && f.phase !== "idle" && f.pkt ? "" : "none";
+  if (!f || f.phase === "idle") return;
+  const what = f.what === "yameong_main" ? "야멍 메인 화면" : f.what === "yameong_boot" ? "야멍 켤 때 화면" : f.what === "yameong_check" ? "확인용 빨간 화면" : f.what === "test" ? "시험 펌웨어" : f.what === "official" ? "정품 1.40" : "";
+  document.getElementById("fwState").textContent = f.phase === "idle" ? "" : `${what}: ${FW_PHASE[f.phase] || f.phase}${f.msg ? " · " + f.msg : ""}${f.pkt ? ` (${f.cur}/${f.pkt})` : ""}`;
+  document.getElementById("fwBar").style.width = f.pkt ? Math.min(100, f.cur * 100 / f.pkt) + "%" : "0";
+}
+
+// ---------- slot detail ----------
+let detailSlot = -1, lastState = null;
+const dEl = document.getElementById("detail");
+document.querySelectorAll(".slot").forEach((el, i) => el.addEventListener("click", (e) => {
+  if (e.target.closest("button") || e.target.closest("input")) return;
+  detailSlot = i; dEl.style.display = "block"; Octa.requestCurve(i); renderDetail();
+}));
+// Swipe left/right (or ‹ ›) to see the next/previous slot.
+function goSlot(d) {
+  if (detailSlot < 0) return;
+  const n = (lastState && lastState.slotCount) || 8;
+  detailSlot = (detailSlot + d + n) % n;
+  dEl.animate([{ transform: `translateX(${d * 40}px)`, opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: 180, easing: "ease-out" });
+  Octa.requestCurve(detailSlot); renderDetail();
+}
+document.getElementById("dPrev").onclick = () => goSlot(-1);
+document.getElementById("dNext").onclick = () => goSlot(1);
+let swX = null, swY = 0;
+dEl.addEventListener("touchstart", (e) => { if (e.touches.length !== 1 || e.target.closest("input,select,textarea")) { swX = null; return; } swX = e.touches[0].clientX; swY = e.touches[0].clientY; }, { passive: true });
+dEl.addEventListener("touchend", (e) => {
+  if (swX === null) return;
+  const t = e.changedTouches[0], dx = t.clientX - swX, dy = t.clientY - swY; swX = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) goSlot(dx < 0 ? 1 : -1);
+}, { passive: true });
+const dModesEl = document.getElementById("dModes");
+dModesEl.innerHTML = `<button data-m="-1" style="--mc:#475569">기본 따라가기</button>` + MODES.map(([n, c], m) => `<button data-m="${m}" style="--mc:${c}">${n}</button>`).join("");
+dModesEl.querySelectorAll("button").forEach((b) => b.onclick = () => { if (detailSlot >= 0) setSlotMode(detailSlot, Number(b.dataset.m)); });
+document.getElementById("dGo").onclick = (e) => { if (detailSlot >= 0) { Octa.start(detailSlot); tapFeedback(e.currentTarget, `✓ ${MODES[slotModeOf(detailSlot)][0]} 시작 보냈어요`, 4000); } };
+document.getElementById("dStop").onclick = (e) => { if (detailSlot >= 0) { Octa.stop(detailSlot); tapFeedback(e.currentTarget, "■ 정지 보냈어요", 2000); } };
+document.getElementById("dCurve").onclick = () => { if (detailSlot >= 0) Octa.requestCurve(detailSlot); };
+function renderCurve(i) {
+  let c = {}; try { c = JSON.parse(Octa.curve(i)); } catch (e) {}
+  const mv = c.mv || [], cv = document.getElementById("dCurveChart");
+  const info = document.getElementById("dCurveInfo");
+  if (!c.done) { info.textContent = "충전기에서 곡선을 받는 중이거나, 이 슬롯에 기록이 없습니다."; drawChart(cv, [], [], []); return; }
+  const span = c.timeS || mv.length;
+  const t = mv.map((_, k) => Math.round(span * k / Math.max(1, mv.length - 1)));
+  const valid = mv.filter((v) => v > 100);
+  info.textContent = `${mv.length}개 점 · 약 ${Math.round(span / 60)}분 구간` + (valid.length ? ` · 최고 ${(Math.max(...valid) / 1000).toFixed(3)} V` : "") + " (시간 축은 경과 시간으로 나눠 추정한 값)";
+  drawChart(cv, t, mv, mv.map(() => 0));
+}
+document.getElementById("dClose").onclick = () => { detailSlot = -1; dEl.style.display = "none"; };
+let lastHist = null;
+document.getElementById("dCsv").onclick = () => {
+  if (!lastHist) return;
+  const rows = ["초,전압mV,전류mA,IRmOhm", ...lastHist.t.map((t, k) => `${t},${lastHist.mv[k]},${lastHist.ma[k]},${lastHist.ir[k]}`)];
+  Octa.copy(rows.join("\n")); toast("CSV를 복사했습니다");
+};
+// ---------- battery matching ----------
+const dCell = document.getElementById("dCell");
+dCell.onchange = () => {
+  if (!cfg || detailSlot < 0) return;
+  if (!Array.isArray(cfg.cells)) cfg.cells = Array(8).fill("");
+  cfg.cells[detailSlot] = dCell.value.trim().slice(0, 12); Octa.setCell(detailSlot, cfg.cells[detailSlot]);
+  toast(`${detailSlot + 1}번 전지 이름: ${cfg.cells[detailSlot] || "없음"}`);
+};
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const mGroup = document.getElementById("mGroup");
+mGroup.value = localStorage.getItem("mGroup") || "2";
+mGroup.onchange = () => { localStorage.setItem("mGroup", mGroup.value); renderMatch(); };
+document.getElementById("matchBox").addEventListener("toggle", () => renderMatch());
+function cellSummary() {
+  let recs = []; try { recs = JSON.parse(Octa.cellRecs()); } catch (e) {}
+  const by = {};
+  for (const r of recs) (by[r.cell] = by[r.cell] || []).push(r);
+  return Object.entries(by).map(([cell, rs]) => { rs.sort((a, b) => a.t - b.t); const l = rs[rs.length - 1]; return { cell, n: rs.length, ...l, first: rs[0] }; });
+}
+// Sorted by capacity, neighbours make the closest groups.
+function makeGroups(cells, n) {
+  const out = [], byMa = {};
+  for (const c of cells) (byMa[c.ma] = byMa[c.ma] || []).push(c);
+  for (const [ma, cs] of Object.entries(byMa)) {
+    cs.sort((a, b) => b.mah - a.mah || (a.ir || 99) - (b.ir || 99));
+    for (let k = 0; k + n <= cs.length; k += n) out.push({ ma, cells: cs.slice(k, k + n) });
+    if (cs.length % n) out.push({ ma, cells: cs.slice(cs.length - (cs.length % n)), left: true });
+  }
+  return out;
+}
+function renderMatch() {
+  if (!document.getElementById("matchBox").open) return;
+  const cells = cellSummary(), n = Number(mGroup.value) || 2;
+  const pe = document.getElementById("mPairs"), ce = document.getElementById("mCells");
+  if (!cells.length) { pe.innerHTML = '<div class="note">아직 측정 기록이 없어요. 매칭 모드를 한 번 돌리면 여기에 나와요.</div>'; ce.innerHTML = ""; return; }
+  pe.innerHTML = "<b>추천 짝</b> (용량이 비슷한 순서)" + makeGroups(cells, n).map((g) => {
+    const m = g.cells.map((c) => c.mah), d = Math.max(...m) - Math.min(...m);
+    const irs = g.cells.map((c) => c.ir).filter((x) => x > 0), di = irs.length > 1 ? Math.max(...irs) - Math.min(...irs) : null;
+    const [lab, col] = g.left ? ["짝 없음", "#6b7280"] : d <= 30 && (di === null || di <= 5) ? ["아주 좋음", "#16a34a"] : d <= 60 && (di === null || di <= 10) ? ["좋음", "#65a30d"] : ["차이 큼", "#b45309"];
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;margin-top:6px;border:1px solid #334155;border-radius:10px">
+      <div><b style="font-size:16px">${g.cells.map((c) => esc(c.cell)).join(" + ")}</b><div class="meta">${g.cells.map((c) => c.mah + "mAh" + (c.ir ? "·" + c.ir + "mΩ" : "")).join(" / ")} · 방전 ${g.ma}mA</div></div>
+      <div style="text-align:right;white-space:nowrap"><span style="background:${col};color:#fff;border-radius:8px;padding:2px 8px;font-size:12.5px;font-weight:700">${lab}</span><div class="meta">차이 ${d}mAh${di !== null ? " · " + di + "mΩ" : ""}</div></div></div>`;
+  }).join("");
+  cells.sort((a, b) => b.mah - a.mah);
+  ce.innerHTML = "<b>전지별 최근 측정</b>" + cells.map((c) => {
+    const dt = new Date(c.t), when = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+    const trend = c.n > 1 && c.first.ma === c.ma ? ` · 처음보다 ${c.mah - c.first.mah >= 0 ? "+" : ""}${c.mah - c.first.mah}mAh` : "";
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid #1f2937">
+      <div><b>${esc(c.cell)}</b> <span style="font-size:15px;font-weight:800">${c.mah}mAh</span><div class="meta">${c.ir ? c.ir + "mΩ · " : ""}평균 ${(c.mv / 1000).toFixed(3)}V · ${c.ma}mA 방전 · ${when} · ${c.n}회${trend}</div></div>
+      <button class="sec mDel" data-c="${esc(c.cell)}" style="flex:none;padding:6px 10px">지우기</button></div>`;
+  }).join("");
+  ce.querySelectorAll(".mDel").forEach((b) => b.onclick = () => {
+    if (b.dataset.sure) { Octa.deleteCell(b.dataset.c); setTimeout(renderMatch, 300); return; }
+    b.dataset.sure = "1"; b.textContent = "한 번 더 누르면 지워요"; setTimeout(() => { delete b.dataset.sure; b.textContent = "지우기"; }, 3000);
+  });
+}
+setInterval(() => { refreshCellMah(); renderMatch(); }, 15000);
+document.getElementById("mExport").onclick = () => { let r = "[]"; try { r = Octa.cellRecs(); } catch (e) {} if (r === "[]") { toast("내보낼 기록이 없어요"); return; } Octa.share("YAMEONG-CELLS " + r); };
+document.getElementById("mImport").onclick = () => {
+  let t = ""; try { t = Octa.clip() || ""; } catch (e) {}
+  const j = t.slice(t.indexOf("["));
+  const n = t.includes("[") ? Octa.importCells(j) : -1;
+  toast(n < 0 ? "복사한 글에서 기록을 찾지 못했어요" : `기록 ${n}개를 불러왔어요`);
+  refreshCellMah(); renderMatch();
+}; setTimeout(refreshCellMah, 1500);
+function renderDetail() {
+  if (detailSlot < 0 || !lastState) return;
+  const i = detailSlot, s = (lastState.slots || [])[i];
+  let hst = {}; try { hst = JSON.parse(Octa.history(i)); } catch (e) {}
+  lastHist = hst.t ? hst : null;
+  const cn = cfg && cfg.cells && cfg.cells[i];
+  document.getElementById("dTitle").textContent = `${i + 1}번 슬롯` + (cn ? ` · ${cn}` : "");
+  document.getElementById("dDots").innerHTML = Array.from({ length: (lastState && lastState.slotCount) || 8 }, (_, k) => `<i style="width:${k === i ? 18 : 7}px;height:7px;border-radius:4px;background:${k === i ? "#fbbf24" : "#475569"};transition:width .2s"></i>`).join("");
+  if (document.activeElement !== dCell) dCell.value = (cfg && cfg.cells && cfg.cells[i]) || "";
+  const own = cfg && cfg.slotMode ? cfg.slotMode[i] : -1;
+  dModesEl.querySelectorAll("button").forEach((b) => b.classList.toggle("on", Number(b.dataset.m) === own));
+  dModesEl.querySelector('[data-m="-1"]').textContent = `기본 (${SHORT_MODE[cfg ? cfg.mode || 0 : 0]})`;
+  const nm = MODES[slotModeOf(i)][0], ok = !!lastState.ready;
+  try { const sm = slotModeOf(i), c = Object.assign({}, cfg, (cfg.perMode || {})[sm] || {});
+    document.getElementById("dEta").textContent = `⏱ ${nm} 예상 시간: 약 ${fmtDur(modeMinutes(sm, c))} (${ETA_NOTE[sm]})`; } catch (e) {}
+  const go = document.getElementById("dGo");
+  if (!go.dataset.busy) { go.textContent = ok ? `▶ ${nm}${ro(nm)} 시작` : "충전기 연결 안 됨"; go.disabled = !ok; }
+  const mv = hst.mv || [], ma = hst.ma || [];
+  const vMax = mv.length ? Math.max(...mv) : 0, vMin = mv.length ? Math.min(...mv.filter((x) => x > 100)) : 0;
+  const chg = ma.filter((x) => x > 0), avg = chg.length ? Math.round(chg.reduce((a, b) => a + b, 0) / chg.length) : 0;
+  const items = s && s.status !== undefined ? [
+    ["전압", (s.voltageMv / 1000).toFixed(3) + " V"], ["전류", s.currentMa + " mA"],
+    ["전력", (s.voltageMv * s.currentMa / 1e6).toFixed(2) + " W"], ["목표 전압", (() => { const sm = slotModeOf(i), c = Object.assign({}, cfg, (cfg.perMode || {})[sm] || {}); return sm === 1 ? "방전 " + (c.dCutoffMv / 1000).toFixed(2) + " V까지" : (c.cutoffMv / 1000).toFixed(2) + " V" + (sm === 0 || sm === 3 || sm === 7 ? ` · -ΔV ${c.deltaVMv}mV` : ""); })()], ["충전량", s.capacityMah + " mAh"],
+    ["에너지(앱 계산)", (s.energyMwh || 0) + " mWh"], ["경과 시간", fmtTime(s.timeS)], ["남은 시간 (대략)", slotLeft(s, i) !== null ? "약 " + fmtDur(slotLeft(s, i)) + (cfg.cells && cellMah[cfg.cells[i]] ? ` (${cfg.cells[i]} ${cellMah[cfg.cells[i]]}mAh 기준)` : "") : "-"],
+    ["내부저항 IR", s.irMohm ? s.irMohm + " mΩ" : "측정 안 됨"], ["-ΔV (충전 막바지에 나타남)", (s.deltaVMv ?? 0) + " mV"],
+    ["최고 전압", vMax ? (vMax / 1000).toFixed(3) + " V" : "-"], ["최저 전압", vMin && isFinite(vMin) ? (vMin / 1000).toFixed(3) + " V" : "-"],
+    ["평균 전류", avg ? avg + " mA" : "-"], ["상태", s.error ? s.errorName : (STATUS_NAMES[s.status] ?? s.status)],
+    ["배터리 상태 점수", scoreLabel(healthScore(lastIr[i]))],
+    ["모드", s.runMode === 7 ? "매칭 (사이클로 진행)" : MODE_NAMES[s.mode] ?? s.mode], ["앱 관리", [CTL_LABEL[s.ctlState], s.ctlNote].filter(Boolean).join(" · ") || "없음"],
+  ] : [["상태", "데이터 없음"]];
+  document.getElementById("dKv").innerHTML = items.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join("");
+  const sysMode = lastState.sys ? lastState.sys.mode : -1;
+  document.getElementById("dNote").textContent = sysMode === 1 && s && !s.irMohm
+    ? "충전기가 Easy 모드라 내부저항을 측정하지 않습니다. \"충전기 설정\"에서 Expert로 바꾸면 측정됩니다." : "";
+  drawChart(document.getElementById("dChart"), hst.t || [], mv, ma);
+  renderCurve(i);
+}
+function drawChart(cv, t, mv, ma) {
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height, L = 70, R = 70, T = 20, B = 40;
+  g.clearRect(0, 0, W, H); g.font = "22px sans-serif"; g.fillStyle = "#8a91a0";
+  if (t.length < 2) { g.fillText("기록이 쌓이면 그래프가 보입니다", L, H / 2); return; }
+  const pts = mv.map((v, k) => [t[k], v]).filter((p) => p[1] > 100);
+  const vMin = Math.min(...pts.map((p) => p[1])) - 10, vMax = Math.max(...pts.map((p) => p[1])) + 10;
+  const aMax = Math.max(100, ...ma), t0 = t[0], t1 = t[t.length - 1] || 1;
+  const x = (tt) => L + (W - L - R) * (tt - t0) / Math.max(1, t1 - t0);
+  g.strokeStyle = "#2a2f3a"; g.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) { const y = T + (H - T - B) * k / 4; g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke();
+    g.fillStyle = "#4c8dff"; g.fillText(((vMax - (vMax - vMin) * k / 4) / 1000).toFixed(2), 4, y + 8);
+    g.fillStyle = "#d29922"; g.fillText(Math.round(aMax - aMax * k / 4), W - R + 6, y + 8); }
+  g.fillStyle = "#8a91a0"; g.fillText("0분", L, H - 8); g.fillText(Math.round((t1 - t0) / 60) + "분", W - R - 50, H - 8);
+  const line = (data, yf, color) => { g.strokeStyle = color; g.lineWidth = 3; g.beginPath(); let first = true;
+    data.forEach(([tt, v]) => { const X = x(tt), Y = yf(v); if (first) { g.moveTo(X, Y); first = false; } else g.lineTo(X, Y); }); g.stroke(); };
+  line(ma.map((v, k) => [t[k], v]), (v) => T + (H - T - B) * (1 - v / aMax), "#d29922");
+  line(pts, (v) => T + (H - T - B) * (vMax - v) / (vMax - vMin), "#4c8dff");
+}
+
+// ---------- load test grading (OctaService.startLoad / LoadTest.java) ----------
+const LOAD_ON = ["charge", "rest", "drain", "load"];
+const loadOn = (s) => !!(s && s.load && LOAD_ON.includes(s.load.phase));
+const LOAD_DEF = { round: "", chargeFirst: true, chargeMa: 1000, restMin: 10, drainMa: 1000, levelMv: 1350, loadMa: 2500, loadS: 30, midS: 15,
+  sW: 3.185, sV: 1.272, aW: 3.170, aV: 1.266, bV: 1.262 };
+let lcfg = {};
+try { lcfg = Object.assign({}, LOAD_DEF, JSON.parse(Octa.loadCfg() || "{}")); } catch (e) { lcfg = Object.assign({}, LOAD_DEF); }
+if (!lcfg.round) { const d = new Date(); lcfg.round = String(d.getFullYear() % 100) + "01"; }
+const saveL = () => { try { Octa.setLoadCfg(JSON.stringify(lcfg)); } catch (e) {} };
+const L_FIELDS = [
+  ["round", "회차 번호", "text", "표기 맨 앞 숫자 (예: 2618 = 26년 18회차)"],
+  ["chargeFirst", "완충부터 시작", "bool", "끄면 이미 완충해 식힌 전지로 바로 방전부터 해요"],
+  ["chargeMa", "충전 전류", "mA", "", 200, 3000, 100],
+  ["restMin", "충전 뒤 식히기", "분", "", 0, 60, 1],
+  ["drainMa", "맞춤 방전 전류", "mA", "", 200, 2500, 100],
+  ["levelMv", "맞출 전압", "V", "이 전류로 방전하다 이 전압이 되면 바로 부하를 걸어요", 1000, 1450, 10],
+  ["loadMa", "부하 전류", "mA", "충전기 최대 2500mA", 200, 2500, 100],
+  ["loadS", "부하 시간", "초", "", 5, 120, 5],
+  ["midS", "중간 전압 시점", "초", "", 1, 120, 1],
+];
+const lForm = document.getElementById("lForm");
+for (const [k, label, u, hint, min, max, stp] of L_FIELDS) {
+  const ctl = u === "bool" ? `<input type="checkbox" class="sw" id="l_${k}">` : u === "text" ? `<input id="l_${k}" maxlength="8" inputmode="numeric" style="width:110px;text-align:center;font-weight:800;background:#0b1020;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px">`
+    : `<div class="step"><input type="number" id="l_${k}" inputmode="${u === "V" ? "decimal" : "numeric"}" min="${u === "V" ? min / 1000 : min}" max="${u === "V" ? max / 1000 : max}" step="${u === "V" ? 0.01 : stp}"><span class="u">${u}</span></div>`;
+  lForm.insertAdjacentHTML("beforeend", `<div class="fr"><label for="l_${k}">${label}</label>${ctl}${hint ? `<small>${hint}</small>` : ""}</div>`);
+  const inp = document.getElementById("l_" + k);
+  if (u === "bool") { inp.checked = !!lcfg[k]; inp.onchange = () => { lcfg[k] = inp.checked; saveL(); }; continue; }
+  inp.value = u === "V" ? (lcfg[k] / 1000).toFixed(2) : lcfg[k];
+  inp.onchange = () => {
+    if (u === "text") { lcfg[k] = inp.value.trim().slice(0, 8); saveL(); renderLoad(true); return; }
+    let v = Number(inp.value); if (!Number.isFinite(v)) return;
+    if (u === "V" && v < 10) v = Math.round(v * 1000);
+    v = Math.max(min, Math.min(max, Math.round(v)));
+    lcfg[k] = v; inp.value = u === "V" ? (v / 1000).toFixed(2) : v; saveL();
+  };
+}
+const G_IDS = { gSW: "sW", gSV: "sV", gAW: "aW", gAV: "aV", gBV: "bV" };
+const fillGrades = () => { for (const [id, k] of Object.entries(G_IDS)) document.getElementById(id).value = Number(lcfg[k]).toFixed(3); };
+fillGrades();
+for (const [id, k] of Object.entries(G_IDS)) document.getElementById(id).onchange = (e) => { const v = Number(e.target.value); if (Number.isFinite(v) && v > 0) { lcfg[k] = v; saveL(); renderLoad(true); } };
+function gradeOf(r) {
+  const w = r.mw / 1000, v = r.mid / 1000;
+  if (w >= lcfg.sW && v >= lcfg.sV) return "S";
+  if (w >= lcfg.aW && v >= lcfg.aV) return "A";
+  if (v >= lcfg.bV) return "B";
+  return "C";
+}
+const loadCode = (r) => `${r.round || "----"}-${String(Math.round(r.mid)).padStart(4, "0")}-${String(Math.round(r.mw)).padStart(4, "0")}`;
+let lRecs = [], lSel = 0, lSig = "";
+function loadRecsNow() { try { lRecs = JSON.parse(Octa.loadRecs() || "[]"); } catch (e) { lRecs = []; } }
+const lRoundSel = document.getElementById("lRound");
+lRoundSel.onchange = () => { lSel = 0; renderLoad(true); };
+function roundsOf() {
+  const by = {}; for (const r of lRecs) { const k = r.round || ""; by[k] = Math.max(by[k] || 0, r.t); }
+  return Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+}
+function renderLoad(force) {
+  const box = document.getElementById("loadBox");
+  if (!box.open) return;
+  // Running slots
+  const st = lastState, n = (st && st.slotCount) || 8;
+  const rows = [];
+  if (st && st.slots) st.slots.slice(0, n).forEach((s, i) => {
+    if (!(s.voltageMv > 100) && !loadOn(s)) return;
+    const nm = cfg && cfg.cells && cfg.cells[i] ? cfg.cells[i] : "";
+    const on = loadOn(s);
+    const txt = s.load && s.load.phase !== "off" ? s.load.note : "대기";
+    rows.push(`<div class="lrow"><b>${i + 1}</b><span>${nm ? `<b style="color:var(--fg)">${esc(nm)}</b> · ` : ""}${esc(txt)}</span><button class="${on ? "bad" : "sec"} lGo" data-i="${i}" ${st.ready ? "" : "disabled"}>${on ? "■" : "▶"}</button></div>`);
+  });
+  document.getElementById("lSlots").innerHTML = rows.length ? rows.join("") : '<div class="note">전지를 꽂으면 여기에 나와요.</div>';
+  document.querySelectorAll(".lGo").forEach((b) => b.onclick = () => { const i = Number(b.dataset.i), s = lastState.slots[i]; if (loadOn(s)) Octa.stop(i); else Octa.startLoad(i); tapFeedback(b, "…", 2500); });
+  // Results
+  loadRecsNow();
+  const sig = JSON.stringify(lRecs.map((r) => r.t)) + lRoundSel.value + lSel;
+  if (!force && sig === lSig) return; lSig = sig;
+  const rounds = roundsOf();
+  const cur = rounds.includes(lRoundSel.value) ? lRoundSel.value : rounds[0];
+  lRoundSel.innerHTML = rounds.map((k) => `<option value="${esc(k)}">${k ? esc(k) + "회차" : "회차 없음"} (${lRecs.filter((r) => (r.round || "") === k).length}개)</option>`).join("") || '<option value="">기록 없음</option>';
+  if (cur !== undefined) lRoundSel.value = cur;
+  const list = lRecs.filter((r) => (r.round || "") === (cur || "")).sort((a, b) => b.mw - a.mw || b.mid - a.mid);
+  const res = document.getElementById("lRes");
+  if (!list.length) { res.innerHTML = '<div class="note" style="margin-top:8px">아직 결과가 없어요. 부하 등급을 한 번 돌리면 여기에 나와요.</div>'; document.getElementById("lChart").style.display = "none"; document.getElementById("lChartInfo").textContent = ""; return; }
+  const cnt = { S: 0, A: 0, B: 0, C: 0 }; list.forEach((r) => cnt[gradeOf(r)]++);
+  const f = list[0];
+  res.innerHTML = `<div class="meta" style="margin-top:6px">${(f.loadMa / 1000).toFixed(2)}A · ${(f.levelMv / 1000).toFixed(2)}V · ${f.loadS}초 · S ${cnt.S} · A ${cnt.A} · B ${cnt.B} · C ${cnt.C}</div>
+    <table class="lt"><tr><th>전지</th><th>표기</th><th>${f.midS}초 V</th><th>출력 W</th><th>등급</th></tr>` + list.map((r) => {
+      const g = gradeOf(r);
+      return `<tr data-t="${r.t}" class="${r.t === lSel ? "sel" : ""}"><td>${esc(r.cell)}</td><td class="code">${esc(loadCode(r))}</td><td>${(r.mid / 1000).toFixed(3)}</td><td>${(r.mw / 1000).toFixed(3)}</td><td><span class="gr g${g}">${g}</span></td></tr>`;
+    }).join("") + `</table><small class="note">표기 = 회차 - 중간 전압(mV) - 출력(mW). 출력은 ${f.loadS}초 평균 전압 × 평균 전류. 줄을 누르면 부하 곡선이 보여요.</small>`;
+  res.querySelectorAll("tr[data-t]").forEach((tr) => tr.onclick = () => { lSel = Number(tr.dataset.t); renderLoad(true); });
+  drawLoad(list.find((r) => r.t === lSel));
+}
+function drawLoad(r) {
+  const cv = document.getElementById("lChart"), info = document.getElementById("lChartInfo");
+  if (!r || !r.s || r.s.length < 2) { cv.style.display = "none"; info.innerHTML = ""; return; }
+  cv.style.display = "block";
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height, L = 90, R = 20, T = 24, B = 50;
+  g.clearRect(0, 0, W, H);
+  const mv = r.s.map((x) => x[1]), tMax = Math.max(r.loadS * 1000, r.s[r.s.length - 1][0]);
+  let lo = Math.min(...mv), hi = Math.max(...mv); const pad = Math.max(5, (hi - lo) * 0.15); lo -= pad; hi += pad;
+  const X = (t) => L + (W - L - R) * t / tMax, Y = (v) => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  g.font = "22px sans-serif"; g.fillStyle = "#94a3c4"; g.strokeStyle = "#26325c"; g.lineWidth = 1;
+  for (let k = 0; k <= 3; k++) { const v = lo + (hi - lo) * k / 3, y = Y(v); g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke(); g.fillText((v / 1000).toFixed(3), 4, y + 7); }
+  [0, r.midS, r.loadS].forEach((s) => g.fillText(s + "초", Math.min(W - 60, X(s * 1000) - 10), H - 14));
+  g.strokeStyle = "#ffd166"; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(X(r.midS * 1000), T); g.lineTo(X(r.midS * 1000), H - B); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = "#7dd3fc"; g.lineWidth = 4; g.beginPath(); r.s.forEach((x, k) => k ? g.lineTo(X(x[0]), Y(x[1])) : g.moveTo(X(x[0]), Y(x[1]))); g.stroke();
+  g.fillStyle = "#ffd166"; g.beginPath(); g.arc(X(r.midS * 1000), Y(r.mid), 8, 0, 7); g.fill();
+  info.innerHTML = `<b style="color:var(--fg)">${esc(r.cell)}</b> · ${r.midS}초 ${(r.mid / 1000).toFixed(3)}V · 평균 ${(r.avgMv / 1000).toFixed(3)}V × ${(r.avgMa / 1000).toFixed(2)}A = ${(r.mw / 1000).toFixed(3)}W · 최저 ${(r.minMv / 1000).toFixed(3)}V${r.ir ? ` · ${r.ir}mΩ` : ""} · ${r.n}점 · ${r.model || ""} ${r.slot}번`;
+}
+document.getElementById("loadBox").addEventListener("toggle", () => renderLoad(true));
+setInterval(() => renderLoad(false), 2000);
+document.getElementById("lAll").onclick = (e) => {
+  if (!lastState || !lastState.ready) return toast("충전기에 연결되면 시작할 수 있어요");
+  const sl = lastState.slots, n = lastState.slotCount || 8;
+  const todo = sl.map((s, i) => i < n && s.voltageMv > 800 && !(s.status === 2 || s.status === 3 || s.status === 4 || s.pending || loadOn(s)) ? i : -1).filter((i) => i >= 0);
+  if (!todo.length) return toast("시작할 전지가 없어요 (비었거나 이미 진행 중)");
+  saveL();
+  tapFeedback(e.currentTarget, `▶ ${todo.length}개 시작 중…`, 4000);
+  todo.forEach((i, k) => setTimeout(() => Octa.startLoad(i), k * 250));
+};
+document.getElementById("lStop").onclick = (e) => {
+  if (!lastState) return;
+  tapFeedback(e.currentTarget, "■ 멈추는 중…", 2000);
+  lastState.slots.forEach((s, i) => { if (loadOn(s)) Octa.stop(i); });
+};
+document.getElementById("lFit").onclick = () => {
+  const list = lRecs.filter((r) => (r.round || "") === lRoundSel.value);
+  if (list.length < 4) return toast("전지가 4개 이상 있어야 맞출 수 있어요");
+  const q = (arr, p) => { const a = arr.slice().sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(p * (a.length - 1) + 0.5))]; };
+  const ws = list.map((r) => r.mw / 1000), vs = list.map((r) => r.mid / 1000);
+  Object.assign(lcfg, { sW: q(ws, 0.75), sV: q(vs, 0.75), aW: q(ws, 0.5), aV: q(vs, 0.5), bV: q(vs, 0.25) });
+  fillGrades(); saveL(); renderLoad(true); toast("이 회차 분포에 맞춰 기준을 바꿨어요");
+};
+document.getElementById("lCopy").onclick = () => {
+  const list = lRecs.filter((r) => (r.round || "") === lRoundSel.value).sort((a, b) => b.mw - a.mw);
+  if (!list.length) return toast("복사할 결과가 없어요");
+  const f = list[0];
+  const t = `부하 등급 ${lRoundSel.value}회차 (${(f.loadMa / 1000).toFixed(2)}A · ${(f.levelMv / 1000).toFixed(2)}V · ${f.loadS}초)\n` + list.map((r) => `${gradeOf(r)} ${r.cell} ${loadCode(r)}`).join("\n");
+  Octa.copy(t); toast("결과를 복사했어요");
+};
+document.getElementById("lDelRound").onclick = (e) => {
+  const b = e.currentTarget;
+  if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "한 번 더 누르면 지워요"; setTimeout(() => { delete b.dataset.sure; b.textContent = "이 회차 지우기"; }, 3000); return; }
+  delete b.dataset.sure; b.textContent = "이 회차 지우기";
+  Octa.deleteLoad(lRoundSel.value, 0); setTimeout(() => renderLoad(true), 400);
+};
+
+let sysShown = "";
+const logEl = document.getElementById("log");
+let tickN = 0;
+function tick() {
+  try { lastState = JSON.parse(Octa.state()); render(lastState); } catch (e) {}
+  if (detailSlot >= 0 && (++tickN % 3 === 0)) renderDetail();
+  if (logEl.offsetParent) { logEl.textContent = Octa.log(); }
+}
+setInterval(tick, 1000); tick();
+// Starts every slot that holds a battery and is not already running, each in its own mode.
+document.getElementById("btnAll").onclick = (e) => {
+  const sl = lastState && lastState.slots ? lastState.slots : [];
+  const todo = sl.map((s, i) => i < (lastState.slotCount || 8) && s.voltageMv > 100 && !(s.status === 2 || s.status === 3 || s.status === 4 || s.pending || loadOn(s)) ? i : -1).filter((i) => i >= 0);
+  if (!lastState || !lastState.ready) return toast("충전기에 연결되면 시작할 수 있어요");
+  if (!todo.length) return toast("시작할 슬롯이 없어요 (배터리가 없거나 이미 진행 중)");
+  tapFeedback(e.currentTarget, `▶ ${todo.length}개 시작 중…`, 5000);
+  todo.forEach((i) => Octa.start(i));
+};
+function tapFeedback(b, text, ms = 3000) {
+  if (b.dataset.busy) return;
+  const old = b.textContent; b.dataset.busy = 1; b.textContent = text; b.disabled = true;
+  try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+  setTimeout(() => { b.textContent = old; b.disabled = false; delete b.dataset.busy; }, ms);
+}
+document.getElementById("btnStopAll").onclick = (e) => { tapFeedback(e.currentTarget, "■ 정지 중…", 2000); for (let i = 0; i < ((lastState && lastState.slotCount) || 8); i++) Octa.stop(i); };
+document.getElementById("btnConnect").onclick = () => Octa.connect();
+document.getElementById("btnForget").onclick = () => Octa.forget();
+document.getElementById("btnQuit").onclick = () => Octa.quit();
+document.getElementById("btnRaw").onclick = () => document.body.classList.toggle("showraw");
+document.getElementById("btnCopy").onclick = () => { Octa.copy(Octa.log()); toast("기록을 복사했습니다"); };
+</script>
+<script>
+// Web-only changes to ui.html's screen: a connect banner (the browser needs a tap to pick the charger),
+// no firmware or admin sections, and clipboard reading that browsers allow.
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const hasBt = !!navigator.bluetooth;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+  document.head.insertAdjacentHTML("beforeend", `<style>
+    #fwBox, #adminCard, #revBanner, .webHide { display:none !important; }
+    #webConn { display:grid; gap:8px; border-color:#2563eb; }
+    #webConn button { min-height:48px; font-size:16px; }
+    #webConn .row { display:flex; gap:8px; flex-wrap:wrap; }
+  </style>`);
+
+  // Easy-mode values live in the charger firmware, which only the Android app can upload.
+  const fe = $("formEasy");
+  if (fe) { fe.classList.add("webHide"); const n = fe.previousElementSibling, h = n && n.previousElementSibling; if (n) n.classList.add("webHide"); if (h && h.tagName === "H3") h.classList.add("webHide"); }
+
+  const box = document.createElement("div");
+  box.id = "webConn"; box.className = "warnbox";
+  const main = document.querySelector("main");
+  main.insertBefore(box, main.firstChild);
+  if (!hasBt) {
+    box.innerHTML = `<b>이 브라우저는 블루투스를 쓸 수 없어요</b>
+      <small>${ios ? "아이폰은 App Store에서 <b>Bluefy</b> 앱(무료)을 받아, 그 앱에서 이 주소를 여세요. 사파리와 크롬은 충전기에 연결할 수 없어요." : "안드로이드는 <b>크롬</b>으로 이 주소를 여세요."}</small>
+      <div class="row"><button class="sec" id="webCopyUrl">주소 복사</button></div>`;
+    $("webCopyUrl").onclick = () => { Octa.copy(location.href); toast("주소를 복사했어요"); };
+  } else {
+    box.innerHTML = `<b id="webConnTitle">충전기를 연결하세요</b>
+      <small id="webConnNote">충전기를 켜고 아래 버튼을 누른 뒤, 목록에서 충전기(#Charger…)를 고르세요.</small>
+      <div class="row"><button id="webPick" style="flex:1">📶 충전기 연결</button><button class="sec" id="webPickAll">목록에 없으면</button></div>
+      <small>연결한 뒤에는 이 화면을 켜 둔 채로 두세요. 브라우저를 내리거나 화면이 꺼지면 앱이 관리하는 기능(유지·보충, 자동 재시작, 부하 등급, 매칭 기록)이 멈춰요. 충전기 자체 프로그램은 계속 돌아요.</small>`;
+    $("webPick").onclick = () => Octa.pick(false);
+    $("webPickAll").onclick = () => Octa.pick(true);
+  }
+
+  // Header: switching chargers opens the browser's chooser.
+  $("chgBtn").onclick = () => Octa.pick(false);
+  $("btnForget").onclick = () => Octa.pick(false);
+  $("btnQuit").textContent = "연결 끊기";
+
+  // Reading the clipboard needs a tap and permission in a browser.
+  window.onAppFocus = function () {};
+  $("mImport").onclick = async () => {
+    let t = "";
+    try { if (navigator.clipboard && navigator.clipboard.readText) t = await navigator.clipboard.readText(); } catch (e) {}
+    if (!t || !t.includes("[")) t = window.prompt("내보낸 매칭 기록을 여기에 붙여넣으세요") || "";
+    const j = t.slice(t.indexOf("["));
+    const n = t.includes("[") ? Octa.importCells(j) : -1;
+    toast(n < 0 ? "기록을 찾지 못했어요" : `매칭 기록 ${n}개를 불러왔어요`);
+    try { refreshCellMah(); renderMatch(); } catch (e) {}
+  };
+
+  const baseRender = render;
+  render = function (st) {
+    baseRender(st);
+    $("fwBox").style.display = "none";
+    $("connHint").style.display = st.hasDevice && !st.ready ? "" : "none";
+    box.style.display = st.ready ? "none" : "";
+    if (hasBt && !st.ready) {
+      $("webConnTitle").textContent = st.hasDevice ? (st.connecting ? "연결 중…" : "다시 연결하는 중…") : "충전기를 연결하세요";
+      $("webPick").textContent = st.hasDevice ? "📶 다른 충전기 고르기" : "📶 충전기 연결";
+    }
+    if (!st.hasDevice) $("conn").textContent = hasBt ? "충전기가 연결되지 않았어요" : "블루투스를 쓸 수 없는 브라우저예요";
+  };
+  try { tick(); } catch (e) {}
+})();
+</script>
+</body></html>
